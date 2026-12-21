@@ -1,0 +1,467 @@
+//! The actors trains carry (`CarriageContraptionEntity.tickActors`): drills, saws, harvesters,
+//! ploughs, rollers, deployers and contacts on a carriage work where the carriage is each tick
+//! (`contraptions::actors::tick_posed_actors`, posed by the carriage's frame as its blocks are
+//! drawn), while the chunk under it is loaded (Create's carriage entity is there only then);
+//! what they collect goes into the carriage's storage. A carriage an actor stalls holds its
+//! train (`Carriage.stalled`, `Train.speedBeforeStall`). Each carriage's actors are made again
+//! from its blocks when the world loads, as a carriage entity's contraption is.
+
+use super::super::server::ServerLevel;
+use super::super::world::with_world;
+use crate::glue::contraptions::{actors, colliders};
+use crate::glue::names::Named as _;
+use crate::glue::owned::LevelLists as _;
+use create_engine::actors::Carried;
+use create_engine::train_controls::Frame;
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// A carriage's pivot last tick and the entities its blocks met then.
+type Touching = ([f64; 3], Vec<u32>);
+
+thread_local! {
+    /// Each carriage's actors (`MovementContext`s), by level, train and carriage.
+    static CARRIED: RefCell<HashMap<(usize, u32, usize), Carried>> = RefCell::new(HashMap::new());
+    /// Each carriage's pivot last tick and the entities touching it then
+    /// (`collidingEntities`), for its motion and its run-over damage.
+    static LAST: RefCell<HashMap<(usize, u32, usize), Touching>> = RefCell::new(HashMap::new());
+    /// Each carriage's sliding doors' kinds the contraption controls turned on or off since it
+    /// was loaded (their `MovementContext.disabled`, which `setActorsActive` sets and a load
+    /// sets again from the carriage's list of kinds turned off).
+    static DOORS_OFF: RefCell<HashMap<(usize, u32, usize), Vec<(String, bool)>>> =
+        RefCell::new(HashMap::new());
+}
+
+/// Whether the sliding doors of kind `item` on carriage `car` of `train` are turned off by
+/// contraption controls (`context.disabled`: `shouldOpen` is false, so they close).
+pub fn door_off(dim: usize, train: u32, car: usize, item: &str) -> bool {
+    let set = DOORS_OFF.with_borrow(|m| {
+        m.get(&(dim, train, car))
+            .and_then(|l| l.iter().find(|(k, _)| k == item).map(|(_, off)| *off))
+    });
+    set.unwrap_or_else(|| {
+        let extras = super::cargo::extras_of(dim, super::cargo::key(train, car));
+        create_engine::actors::stays_disabled(&extras.disabled, &Some(item.to_owned()))
+    })
+}
+
+/// The kinds of the sliding doors on carriage `key` (`cargo::key`), as actors its contraption
+/// controls can turn off (`canBeDisabledVia`: the door's block).
+pub(crate) fn door_kinds(lv: &ServerLevel<'_>, key: [i32; 3]) -> Vec<String> {
+    let (Some(train), Ok(car)) = (super::cargo::train_of(key), usize::try_from(key[2])) else {
+        return Vec::new();
+    };
+    let dim = lv.dim;
+    let blocks = with_world(|w| {
+        let t = w.dims[dim].railway.trains.iter().find(|t| t.id == train)?;
+        t.cars.get(car).cloned()
+    })
+    .flatten()
+    .unwrap_or_default();
+    let mut kinds: Vec<String> = Vec::new();
+    for (_, s) in blocks {
+        let Some((name, _)) = super::car_state(s).and_then(|st| super::state_parts(&*lv.host, st))
+        else {
+            continue;
+        };
+        if super::doors::is_sliding_door(&name) && !kinds.contains(&name) {
+            kinds.push(name);
+        }
+    }
+    kinds
+}
+
+/// Contraption controls with `filter` on carriage `key` were clicked, turning that kind
+/// `enable`d: its sliding doors of that kind (every kind for no filter) follow
+/// (`setActorsActive`), and a door's kind follows on every carriage of the train ("doors are
+/// toggled on all carriages of a train").
+pub(crate) fn doors_controlled(
+    lv: &ServerLevel<'_>,
+    key: [i32; 3],
+    filter: &create_engine::actors::Filter,
+    enable: bool,
+) {
+    let (Some(train), Ok(car)) = (super::cargo::train_of(key), usize::try_from(key[2])) else {
+        return;
+    };
+    let dim = lv.dim;
+    let door = filter.as_deref().is_some_and(|f| {
+        crate::glue::processing::item_tagged(&*lv.host, f, "minecraft:doors")
+    });
+    let cars: Vec<usize> = if door {
+        with_world(|w| {
+            let t = w.dims[dim].railway.trains.iter().find(|t| t.id == train)?;
+            Some((0..t.cars.len()).collect())
+        })
+        .flatten()
+        .unwrap_or_default()
+    } else {
+        vec![car]
+    };
+    for c in cars {
+        let kinds = door_kinds(lv, super::cargo::key(train, c));
+        DOORS_OFF.with_borrow_mut(|m| {
+            let l = m.entry((dim, train, c)).or_default();
+            for k in kinds {
+                if filter.as_deref().is_some_and(|f| f != k) {
+                    continue;
+                }
+                match l.iter_mut().find(|(n, _)| *n == k) {
+                    Some(e) => e.1 = !enable,
+                    None => l.push((k, !enable)),
+                }
+            }
+        });
+    }
+}
+
+/// The world closed.
+pub fn forget() {
+    CARRIED.with_borrow_mut(HashMap::clear);
+    LAST.with_borrow_mut(HashMap::clear);
+    DOORS_OFF.with_borrow_mut(HashMap::clear);
+}
+
+/// After the trains moved: each loaded carriage's actors tick where it is now; a train whose
+/// carriage an actor stalls stands still on its next tick.
+pub fn tick(lv: &mut ServerLevel<'_>) {
+    let dim = lv.dim;
+    let mut hashes = Vec::new();
+    let poses: Vec<(u32, usize, Frame)> = with_world(|w| {
+        let r = &w.dims[dim].railway;
+        let g = &r.net.graph;
+        let mut out = Vec::new();
+        for t in r.trains.iter().filter(|t| t.train.bound) {
+            for c in 0..t.train.carriages.len().min(t.cars.len()) {
+                let (pivot, front) = t.train.carriage_pose(g, c);
+                out.push((t.id, c, Frame::new(pivot, front, t.heading)));
+                hashes.push(colliders::blocks_hash(&t.cars[c]));
+            }
+        }
+        out
+    })
+    .unwrap_or_default();
+    for ((train, car, frame), hash) in poses.iter().zip(hashes) {
+        if !lv.is_loaded(frame.pivot.map(|v| v.floor() as i32)) {
+            continue;
+        }
+        let (centre, turns) = frame.actor_pose();
+        let pose = create_engine::collider::Pose { centre, turns };
+        let owner = colliders::Owner::Carriage(*train, *car);
+        let carrier = colliders::Carrier::Own(colliders::CARRIAGE);
+        let blocks = || {
+            with_world(|w| {
+                let t = w.dims[dim].railway.trains.iter().find(|t| t.id == *train)?;
+                t.cars.get(*car).cloned()
+            })
+            .flatten()
+            .unwrap_or_default()
+        };
+        colliders::place(lv, owner, carrier, pose, hash, blocks, super::car_state);
+    }
+    CARRIED.with_borrow_mut(|m| {
+        m.retain(|k, _| k.0 != dim || poses.iter().any(|(t, c, _)| (*t, *c) == (k.1, k.2)));
+    });
+    LAST.with_borrow_mut(|m| {
+        m.retain(|k, _| k.0 != dim || poses.iter().any(|(t, c, _)| (*t, *c) == (k.1, k.2)));
+    });
+    for (train, car, frame) in &poses {
+        run_over(lv, *train, *car, frame);
+    }
+    if poses.is_empty() {
+        return;
+    }
+    let mut stalled: HashMap<u32, bool> = HashMap::new();
+    for (train, car, frame) in poses {
+        let key = (dim, train, car);
+        let mut carried = match CARRIED.with_borrow_mut(|m| m.remove(&key)) {
+            Some(c) => c,
+            None => {
+                let blocks = with_world(|w| {
+                    let t = w.dims[dim].railway.trains.iter().find(|t| t.id == train)?;
+                    t.cars.get(car).cloned()
+                })
+                .flatten()
+                .unwrap_or_default();
+                // Its actors with the kinds its contraption controls turned off
+                // (`ContraptionControlsMovement`, `disabledActors`).
+                let extras = super::cargo::extras_of(dim, super::cargo::key(train, car));
+                let mut carried = actors::with_extras(
+                    actors::structure_actors(&*lv.host, &blocks, super::car_state),
+                    &extras,
+                );
+                // A carriage's interfaces never stall it (`onCarriage`): `cargo` runs them.
+                carried
+                    .actors
+                    .retain(|a| !matches!(a.kind, create_engine::actors::Kind::Interface { .. }));
+                carried
+            }
+        };
+        if carried.actors.is_empty() {
+            CARRIED.with_borrow_mut(|m| m.insert(key, carried));
+            continue;
+        }
+        let under = frame.pivot.map(|v| v.floor() as i32);
+        if !lv.is_loaded(under) {
+            CARRIED.with_borrow_mut(|m| m.insert(key, carried));
+            continue;
+        }
+        let (at, turns) = frame.actor_pose();
+        let storage = super::cargo::key(train, car);
+        let s = actors::on_vehicle(&[], || {
+            actors::tick_posed_actors(lv, storage, &mut carried, at, &turns)
+        });
+        carried.stalled = s;
+        *stalled.entry(train).or_default() |= s;
+        CARRIED.with_borrow_mut(|m| m.insert(key, carried));
+    }
+    with_world(|w| {
+        for t in &mut w.dims[dim].railway.trains {
+            if let Some(&s) = stalled.get(&t.id) {
+                t.train.stalled = s;
+            }
+        }
+    });
+}
+
+/// What carriage `key` (`cargo::key`) carries, for a click on its contraption controls: its
+/// actors, controls and the kinds they turned off, and where each of its blocks is now (by its
+/// pose this tick); None for no such loaded carriage.
+pub(crate) fn take_carriage_carried(
+    lv: &ServerLevel<'_>,
+    key: [i32; 3],
+) -> Option<(Carried, crate::glue::contraptions::actors::Place)> {
+    let train = super::cargo::train_of(key)?;
+    let car = usize::try_from(key[2]).ok()?;
+    let dim = lv.dim;
+    let frame = with_world(|w| {
+        let r = &w.dims[dim].railway;
+        let t = r.trains.iter().find(|t| t.id == train && t.train.bound)?;
+        (car < t.train.carriages.len().min(t.cars.len())).then(|| {
+            let (pivot, front) = t.train.carriage_pose(&r.net.graph, car);
+            Frame::new(pivot, front, t.heading)
+        })
+    })
+    .flatten()?;
+    let extras = super::cargo::extras_of(dim, key);
+    let mut carried = CARRIED
+        .with_borrow(|m| m.get(&(dim, train, car)).cloned())
+        .unwrap_or_default();
+    carried.controls = extras.controls;
+    carried.disabled = extras.disabled;
+    let place = move |o: [i32; 3]| {
+        let c = frame.to_world([0, 1, 2].map(|i| f64::from(o[i]) + 0.5));
+        c.map(|v| v.floor() as i32)
+    };
+    Some((carried, Box::new(place)))
+}
+
+/// What [`take_carriage_carried`] took, changed by its controls, goes back: its actors to the
+/// carriage, its controls and the kinds turned off to what it carries (saved with its train).
+pub(crate) fn put_carriage_carried(lv: &mut ServerLevel<'_>, key: [i32; 3], carried: Carried) {
+    let dim = lv.dim;
+    let (Some(train), Ok(car)) = (super::cargo::train_of(key), usize::try_from(key[2])) else {
+        return;
+    };
+    super::cargo::set_controls(dim, key, &carried);
+    let mut actors_only = carried;
+    actors_only.controls.clear();
+    actors_only.glue.clear();
+    CARRIED.with_borrow_mut(|m| {
+        if m.contains_key(&(dim, train, car)) {
+            m.insert((dim, train, car), actors_only);
+        }
+    });
+    // Its train's column keeps it (`chunk_data_save`).
+    if let Some(column) =
+        with_world(|w| w.dims[dim].railway.trains.iter().find(|t| t.id == train).map(|t| t.column))
+            .flatten()
+    {
+        crate::glue::persist::mark_unsaved(dim, [column.0, column.1]);
+    }
+}
+
+/// The contraption controls on the carriages of level `lv`'s trains, each carriage's by its key
+/// (`cargo::key`) and where it stands this tick, for the clients near them to find with their
+/// ray.
+pub(crate) fn posed_controls(lv: &ServerLevel<'_>) -> Vec<create_engine::actors::PosedControls> {
+    let dim = lv.dim;
+    let cars: Vec<(u32, usize, Frame)> = with_world(|w| {
+        let r = &w.dims[dim].railway;
+        let mut out = Vec::new();
+        for t in r.trains.iter().filter(|t| t.train.bound) {
+            for c in 0..t.train.carriages.len().min(t.cars.len()) {
+                let (pivot, front) = t.train.carriage_pose(&r.net.graph, c);
+                out.push((t.id, c, Frame::new(pivot, front, t.heading)));
+            }
+        }
+        out
+    })
+    .unwrap_or_default();
+    let mut out = Vec::new();
+    for (train, car, frame) in cars {
+        let key = super::cargo::key(train, car);
+        let extras = super::cargo::extras_of(dim, key);
+        if extras.controls.is_empty() {
+            continue;
+        }
+        let (centre, turns) = frame.actor_pose();
+        out.push(create_engine::actors::PosedControls {
+            key,
+            pose: create_engine::collider::Pose { centre, turns },
+            controls: extras.controls.iter().map(|(o, _)| *o).collect(),
+        });
+    }
+    out
+}
+
+/// Train `train` comes apart: its actors stop (`Contraption.stop`: their cracks go, deployers
+/// let go of what they broke).
+pub fn disassembled(lv: &mut ServerLevel<'_>, train: u32) {
+    let dim = lv.dim;
+    let list: Vec<((usize, u32, usize), Carried)> = CARRIED.with_borrow_mut(|m| {
+        let keys: Vec<_> = m
+            .keys()
+            .filter(|k| k.0 == dim && k.1 == train)
+            .copied()
+            .collect();
+        keys.into_iter()
+            .filter_map(|k| m.remove(&k).map(|c| (k, c)))
+            .collect()
+    });
+    for ((_, t, c), mut carried) in list {
+        actors::cancel_actors(lv, super::cargo::key(t, c), &mut carried);
+    }
+    DOORS_OFF.with_borrow_mut(|m| m.retain(|k, _| k.0 != dim || k.1 != train));
+}
+
+/// `ContraptionCollider.handleDamageFromTrain` for carriage `car` of `train`, posed `frame`:
+/// an entity on the ground the carriage's blocks newly meet while it moves faster than 0.35
+/// blocks a tick (and faster than the entity, by as much) is hurt by 16 times that difference
+/// (twice for a monster; not a creative or spectating player), with a critical hit's sound, and
+/// thrown along the carriage's way and up; one it kills gives the driver `TRAIN_ROADKILL`.
+/// Hurts with Create's `run_over` damage type. The entity is
+/// not stopped by the carriage: that is the moving-collider gap (`ContraptionCollider`).
+fn run_over(lv: &mut ServerLevel<'_>, train: u32, car: usize, frame: &Frame) {
+    let dim = lv.dim;
+    let key = (dim, train, car);
+    let (last, touching) = LAST
+        .with_borrow(|m| m.get(&key).cloned())
+        .unwrap_or((frame.pivot, Vec::new()));
+    let motion: [f64; 3] = std::array::from_fn(|i| frame.pivot[i] - last[i]);
+    let speed = (motion[0] * motion[0] + motion[1] * motion[1] + motion[2] * motion[2]).sqrt();
+    let mut now_touching = Vec::new();
+    if speed > 0.35 {
+        let blocks = with_world(|w| {
+            let t = w.dims[dim].railway.trains.iter().find(|t| t.id == train)?;
+            t.cars.get(car).cloned()
+        })
+        .flatten()
+        .unwrap_or_default();
+        let solid: std::collections::HashSet<[i32; 3]> = blocks.iter().map(|(o, _)| *o).collect();
+        // The carriage's box in the world, from its blocks' corners.
+        let mut lo = [f64::MAX; 3];
+        let mut hi = [f64::MIN; 3];
+        for o in &solid {
+            for c in 0..8 {
+                let corner = [
+                    f64::from(o[0] + (c & 1)),
+                    f64::from(o[1] + ((c >> 1) & 1)),
+                    f64::from(o[2] + ((c >> 2) & 1)),
+                ];
+                let w = frame.to_world(corner);
+                for i in 0..3 {
+                    lo[i] = lo[i].min(w[i]);
+                    hi[i] = hi[i].max(w[i]);
+                }
+            }
+        }
+        let found = if solid.is_empty() {
+            Vec::new()
+        } else {
+            lv.level.entities_in(&*lv.host, lo, hi).unwrap_or_default()
+        };
+        let drivers = super::controls::drivers(dim, train);
+        for e in found {
+            let host: &dyn mod_api::Host = &*lv.host;
+            if lv.host.item_entity(e).is_some() || lv.host.living(e).is_none() {
+                continue;
+            }
+            let Some([emin, emax]) = e.bounding_box(host) else {
+                continue;
+            };
+            // Any corner or the middle of its box inside one of the carriage's blocks.
+            let meets = (0..9).any(|c| {
+                let p = if c == 8 {
+                    std::array::from_fn(|i| (emin[i] + emax[i]) / 2.0)
+                } else {
+                    [
+                        if c & 1 == 0 { emin[0] } else { emax[0] },
+                        if c & 2 == 0 { emin[1] + 0.05 } else { emax[1] },
+                        if c & 4 == 0 { emin[2] } else { emax[2] },
+                    ]
+                };
+                let l = frame.to_local(p);
+                solid.contains(&l.map(|v| v.floor() as i32))
+            });
+            if !meets {
+                continue;
+            }
+            now_touching.push(e.id());
+            if touching.contains(&e.id()) || e.on_ground(host) != Some(true) {
+                continue;
+            }
+            let v = e.velocity(host).unwrap_or_default();
+            let diff: [f64; 3] = std::array::from_fn(|i| motion[i] - v[i]);
+            let mut damage = (diff[0] * diff[0] + diff[1] * diff[1] + diff[2] * diff[2]).sqrt();
+            if damage <= 0.35 {
+                continue;
+            }
+            let player = e
+                .kind(host)
+                .is_some_and(|k| k.name(host) == "minecraft:player");
+            if player
+                && let Some(p) = e.uuid(&mut *lv.host).and_then(|u| lv.host.player(u))
+                && (crate::glue::items::creative(&*lv.host, p)
+                    || e.spectator(&*lv.host) == Some(true))
+            {
+                continue;
+            }
+            if e.classification(&*lv.host) == Some(mod_api::MobCategory::Monster) {
+                damage *= 2.0;
+            }
+            let amount = (damage * 16.0).floor() as f32;
+            let _ = e.hurt(&mut *lv.host, "create:run_over", amount, None, None);
+            let at = e.position(&*lv.host).unwrap_or(frame.pivot);
+            let _ = lv.level.play_sound(
+                &mut *lv.host,
+                "minecraft:entity.player.attack.crit",
+                at,
+                mod_api::SoundSource::Neutral,
+                1.0,
+                0.75,
+            );
+            let h = (motion[0] * motion[0] + motion[2] * motion[2])
+                .sqrt()
+                .max(1.0e-9);
+            let push = [
+                motion[0] / h * damage * 4.0,
+                0.25 * damage * 4.0,
+                motion[2] / h * damage * 4.0,
+            ];
+            e.push(&mut *lv.host, push);
+            let dead = lv
+                .host
+                .living(e)
+                .is_some_and(|l| l.alive(&*lv.host) != Some(true));
+            if dead {
+                for d in &drivers {
+                    if let Some(p) = lv.host.player(*d) {
+                        crate::glue::advancements::award(&mut *lv.host, p, "train_roadkill");
+                    }
+                }
+            }
+        }
+    }
+    LAST.with_borrow_mut(|m| m.insert(key, (frame.pivot, now_touching)));
+}

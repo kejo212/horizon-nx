@@ -1,0 +1,250 @@
+# Builds horizon.nro (the Nintendo Switch homebrew build) with packaging/switch/build.sh:
+# docs/switch.md. This fork links Create 6.0.11 statically and draws through deko3d.
+# Run it from the Actions tab (Run workflow), or push to a build branch.
+#
+# The build's log is also committed to the ci-logs branch (switch-nro/<run>.log), so that it can
+# be read with git alone.
+name: Switch NRO
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub release with the zip under this version tag (v0.1.0-nx.1); empty: build only"
+        required: false
+        default: ""
+  push:
+    branches: [switch-build, switch-create-deko3d, switch-v010, switch-next]
+    # A version tag (v0.1.0-nx.1) also publishes a GitHub release with the zip; so does Run
+    # workflow with a version in `release`.
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: switch-nro-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # bevy-horizon's toolchain revision (target spec, patched crates, Containerfile).
+  BEVY_HORIZON_REV: 989c23af6580bb5d73e9dddcfec955e5ce2e97eb
+  # bevy-horizon's deko3d branch: scripts/build_uam.sh and the deko3d patches.
+  BEVY_HORIZON_DEKO3D_REV: caabc5b721ba8d16799518eda8c13ab35435c00a
+  # The Azure app for the title screen's Microsoft sign-in, from the repository's secret so that
+  # the source doesn't carry it. Without it, sign-in is off.
+  HORIZON_MSA_CLIENT_ID: ${{ secrets.HORIZON_MSA_CLIENT_ID }}
+  # The upstream commit this fork's changes are based on (JohnUzoka/horizon-nx,
+  # chore/portable-switch-build, which is release/switch-0.3.0 plus its portable build commits):
+  # SOURCE.txt names it so the corresponding source carries the exact diff to upstream.
+  HORIZON_NX_BASE_COMMIT: 402cb64258
+
+jobs:
+  nro:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v4
+        with:
+          path: horizon-nx
+
+      - name: Check out bevy-horizon (toolchain, patched crates, target spec)
+        run: |
+          git clone https://github.com/JohnUzoka/bevy-horizon.git bevy-horizon
+          git -C bevy-horizon checkout --quiet "$BEVY_HORIZON_REV"
+
+      - name: Check out bevy-horizon deko3d (UAM and deko3d libraries)
+        run: |
+          git clone --branch deko3d https://github.com/JohnUzoka/bevy-horizon.git bevy-horizon-deko3d
+          git -C bevy-horizon-deko3d checkout --quiet "$BEVY_HORIZON_DEKO3D_REV"
+
+      # The toolchain image is kept between runs: pkg.devkitpro.org refuses some CI machines,
+      # so it is only built when its recipe changes. Both bevy-horizon checkouts share one
+      # Containerfile, so the same image serves build_uam.sh (bevy-horizon-toolchain:local) and
+      # the horizon build (horizon-switch-toolchain:local).
+      - name: Toolchain image cache
+        id: toolchain
+        uses: actions/cache@v4
+        with:
+          path: toolchain-image.tar
+          key: toolchain-${{ hashFiles('bevy-horizon/Containerfile', 'bevy-horizon-deko3d/Containerfile') }}-v1
+
+      - name: Toolchain image
+        run: |
+          set -o pipefail
+          if [ -f toolchain-image.tar ]; then
+            docker load -i toolchain-image.tar 2>&1 | tee -a build.log
+          else
+            docker build -t horizon-switch-toolchain:local -f bevy-horizon/Containerfile bevy-horizon 2>&1 | tee -a build.log
+            docker tag horizon-switch-toolchain:local bevy-horizon-toolchain:local
+            docker save -o toolchain-image.tar horizon-switch-toolchain:local bevy-horizon-toolchain:local
+          fi
+
+      - name: deko3d cache
+        id: deko3d
+        uses: actions/cache@v4
+        with:
+          path: bevy-horizon-deko3d/deko3d
+          key: deko3d-${{ env.BEVY_HORIZON_DEKO3D_REV }}-v1
+
+      - name: Build deko3d and UAM (slow, cached)
+        if: steps.deko3d.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          bash bevy-horizon-deko3d/scripts/build_uam.sh 2>&1 | tee -a build.log
+          cat bevy-horizon-deko3d/deko3d/BUILD_INFO | tee -a build.log
+
+      - name: Build horizon.nro (deko3d + statically linked Create)
+        run: |
+          set -o pipefail
+          release="${{ inputs.release }}"
+          if [ -z "$release" ] && [[ "$GITHUB_REF" == refs/tags/v* ]]; then release="$GITHUB_REF_NAME"; fi
+          if [ -n "$release" ]; then
+            export VERSION="${release#v}" HORIZON_VERSION="${release#v}"
+            if [[ "${release#v}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then export HORIZON_SWITCH_VERSION="${release#v}"; fi
+          else
+            export VERSION="dev ${GITHUB_SHA::7}"
+          fi
+          if [ -z "$HORIZON_MSA_CLIENT_ID" ]; then
+            if [ -n "$release" ]; then
+              echo "::error::The HORIZON_MSA_CLIENT_ID secret is missing (Settings > Secrets and variables > Actions): a release without it would have no Microsoft sign-in."
+              exit 1
+            fi
+            echo "::warning::No HORIZON_MSA_CLIENT_ID secret: this test build has no Microsoft sign-in." | tee -a build.log
+          fi
+          export HX_BEVY_HORIZON="$PWD/bevy-horizon"
+          export HX_DEKO3D_LIB="$PWD/bevy-horizon-deko3d/deko3d/lib"
+          export HX_FEATURES="audio,controllers,horizon-extras,create"
+          export HX_JOBS=4
+          (cd horizon-nx && sh packaging/switch/build.sh deko3d) 2>&1 | tee -a build.log
+
+      - name: Package
+        run: |
+          mkdir -p out/switch/horizon
+          cp horizon-nx/target/aarch64-nintendo-horizon/release/horizon-deko3d.nro out/switch/horizon/horizon.nro
+          printf 'This file makes horizon.nro start the game. Without it, it runs a dedicated server.\n' > out/switch/horizon/client.txt
+          sha256sum out/switch/horizon/horizon.nro | tee -a build.log
+          # LGPL-3.0-or-later compliance: the licenses, the third-party notices, and the source
+          # of this exact build travel with the binary.
+          cp horizon-nx/LICENSE out/switch/horizon/LICENSE
+          cp horizon-nx/LICENSES/GPL-3.0.txt out/switch/horizon/LICENSE-GPL-3.0.txt
+          cp horizon-nx/LICENSES/MIT.txt out/switch/horizon/LICENSE-Horizon-MIT.txt
+          cp horizon-nx/THIRD_PARTY_NOTICES.md out/switch/horizon/THIRD_PARTY_NOTICES.md
+          cp horizon-nx/crates/horizon-create/LICENSE out/switch/horizon/LICENSE-Create
+          cp horizon-nx/crates/horizon-create/NOTICE.md out/switch/horizon/NOTICE-Create.md
+          # The corresponding source of this exact build: the repository, the commit, the upstream
+          # base and how to see the fork's changes. No backticks here: the heredoc would run them.
+          cat > out/switch/horizon/SOURCE.txt <<EOF
+          Horizon NX (Nintendo Switch build, deko3d) with Create 6.0.11 linked statically
+          ==============================================================================
+
+          Source of this build
+          --------------------
+          Repository:     $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+          Commit:         $GITHUB_SHA
+          Upstream:       https://github.com/JohnUzoka/horizon-nx (branch chore/portable-switch-build, based on release/switch-0.3.0)
+          Upstream base:  $HORIZON_NX_BASE_COMMIT
+
+          The complete corresponding source of this LGPL-3.0-or-later program is the repository
+          above at the commit above: it holds every source file compiled into horizon.nro, the
+          statically linked Create mod included (crates/horizon-create, MIT).
+
+            git clone $GITHUB_SERVER_URL/$GITHUB_REPOSITORY
+            cd $GITHUB_REPOSITORY
+            git checkout $GITHUB_SHA
+
+          Rebuild the same program with the "Switch NRO" workflow in GitHub Actions, or locally
+          with Docker or Podman:
+
+            sh packaging/switch/build.sh deko3d
+
+          Changes relative to upstream
+          ----------------------------
+          This fork adds crates/horizon-create (the Rust port of Create 6.0.11), the "create"
+          feature of crates/horizon-game, and the workflow that links it into a deko3d build. The
+          whole difference is visible with:
+
+            git diff $HORIZON_NX_BASE_COMMIT $GITHUB_SHA
+
+          Third-party code
+          ----------------
+          THIRD_PARTY_NOTICES.md lists every third-party component and its license. The Create
+          port (crates/horizon-create) is MIT: see LICENSE-Create and NOTICE-Create.md. Horizon's
+          own licenses are LICENSE (LGPL-3.0-or-later), LICENSE-GPL-3.0.txt and
+          LICENSE-Horizon-MIT.txt.
+
+          Create's assets and data are All Rights Reserved: they are in neither this program nor
+          the corresponding source. The game reads them at runtime from your own copy, in
+          horizon-native-mods/create/ (data/ and assets/) beside this program.
+          EOF
+          # The game's function symbols by address, to name the offsets in a cpu-profile.txt
+          # (crates/horizon-nx/src/profiler.rs) from this build: the NRO has none.
+          elf=horizon-nx/target/aarch64-nintendo-horizon/release/horizon-client
+          nm_tool="$(command -v llvm-nm || ls /usr/bin/llvm-nm-* 2>/dev/null | sort -V | tail -1 || true)"
+          if [ -n "$nm_tool" ] && [ -f "$elf" ]; then
+            { echo "# horizon-client ${GITHUB_SHA}: address size type name"
+              "$nm_tool" --defined-only --numeric-sort --print-size --demangle "$elf" | grep -i ' t '
+            } | gzip -9 > symbols.txt.gz && ls -l symbols.txt.gz | tee -a build.log
+          else
+            echo "no symbols: llvm-nm (${nm_tool:-missing}) or $elf (missing)" | tee -a build.log
+          fi
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release || github.ref_name }}
+        run: |
+          set -e
+          zip_name="horizon-switch-${TAG}.zip"
+          (cd out && zip -qr "../$zip_name" switch)
+          # What the in-game updater reads (crates/horizon-client/src/switch_update.rs): the NRO,
+          # its sha256sum line and release.json naming this release.
+          cp out/switch/horizon/horizon.nro horizon.nro
+          sha256sum horizon.nro > horizon.nro.sha256
+          printf '{"schema":2,"target":"switch","repository":"%s","tag":"%s","version":"%s","revision":"%s"}\n' \
+            "$GITHUB_REPOSITORY" "$TAG" "${TAG#v}" "$GITHUB_SHA" > release.json
+          # Creates the tag on this commit when it doesn't exist yet.
+          gh release create "$TAG" "$zip_name" horizon.nro horizon.nro.sha256 release.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Horizon NX ${TAG}" \
+            --notes "Horizon NX ${TAG} (deko3d, with Create 6.0.11 statically linked)." \
+            --generate-notes
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-switch-${{ github.sha }}
+          path: out
+          if-no-files-found: error
+
+      - name: Commit the log to ci-logs
+        if: always()
+        run: |
+          set -e
+          [ -f build.log ] || echo "no build log: the job failed before the build" > build.log
+          # The last part is where a failure shows; the whole log stays in the run's page.
+          tail -c 400000 build.log > tail.log
+          git -C horizon-nx fetch --quiet --depth 1 origin ci-logs 2>/dev/null && base=FETCH_HEAD || base=
+          work="$(mktemp -d)"
+          git -C horizon-nx worktree add --quiet --detach "$work" ${base:-HEAD}
+          cd "$work"
+          if [ -z "$base" ]; then git checkout --quiet --orphan ci-logs && git rm -rqf . ; else git checkout --quiet -B ci-logs; fi
+          mkdir -p switch-nro
+          cp "$GITHUB_WORKSPACE/tail.log" "switch-nro/${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}-${{ job.status }}.log"
+          cp "$GITHUB_WORKSPACE/tail.log" switch-nro/latest.log
+          # The latest build's symbols only (a few MB each): profiles come from the build on the SD card.
+          if [ -f "$GITHUB_WORKSPACE/symbols.txt.gz" ]; then
+            git rm -q --ignore-unmatch 'switch-nro/symbols-*.txt.gz'
+            cp "$GITHUB_WORKSPACE/symbols.txt.gz" "switch-nro/symbols-${GITHUB_SHA::7}.txt.gz"
+          fi
+          echo "${GITHUB_RUN_NUMBER} ${GITHUB_SHA} ${{ job.status }} ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" > switch-nro/latest.txt
+          git add switch-nro
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --quiet -m "Switch NRO run ${GITHUB_RUN_NUMBER}: ${{ job.status }}"
+          git push --quiet origin HEAD:ci-logs

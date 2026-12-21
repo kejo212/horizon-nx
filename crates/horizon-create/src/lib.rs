@@ -1,0 +1,812 @@
+//! Create 6.0.11 for Sunrise, as a native mod on the mod SDK.
+//!
+//! Create's rules are the `create-engine` crate (`src/engine`): plain Rust with no game types,
+//! unit-tested on their own. `glue` drives them through the mod API: each hook below is written
+//! once and handed to every subsystem (`glue::SUBSYSTEMS`); per-block moments are Parts.
+
+mod glue;
+
+use glue::server::ServerLevel;
+use glue::{SUBSYSTEMS, persist, states, world};
+use mod_api::{
+    AttackEntityEvent, BlockChangedEvent, BlockPart, BreakBlockEvent, CameraPoseEvent,
+    ChunkLoadEvent, ChunkUnloadEvent, ClientHost, ClientLevelUnloadEvent, ClientTickPostEvent,
+    EntityInteractEvent, EntityJoinLevelEvent, EntityMountEvent, EntityPlaceEvent, Flow, Hooks,
+    HostSide, InputKeyEvent, InteractionKeyMappingTriggeredEvent, InteractionResult,
+    KeyMappingPreEvent, LeftClickBlockEvent, LevelHost, LevelLoadEvent, LevelSaveEvent,
+    LevelTickPostEvent, LevelTicksHost, MenuClosedEvent, MouseScrollingEvent, NeighborChangedEvent,
+    PlayerContainerCloseEvent, PlayerContainerOpenEvent, PlayerLoggedInEvent, PlayerLoggedOutEvent,
+    PlayerTickPostEvent, RegisterCommandsEvent, Registrar, RegistrationContext, RenderGuiPostEvent,
+    RightClickBlockEvent, RightClickItemEvent, ScreenCharTypedPreEvent, ScreenClosingEvent,
+    ScreenKeyPressedPreEvent, ScreenMouseButtonPressedPreEvent, ScreenMouseButtonReleasedPreEvent,
+    ScreenMouseScrolledPreEvent, ScreenRenderPostEvent, ServerHost, StandaloneModelsEvent,
+    TagsUpdatedEvent, WorldLifecycleEvent, WorldPhase,
+};
+
+#[derive(Default)]
+struct Create;
+
+#[mod_api::horizon_mod]
+impl Hooks for Create {
+    fn register(&self, r: &mut dyn Registrar, cx: &RegistrationContext) {
+        states::register(r);
+        // Horizon: attachment types need no declaration at registration.
+
+        for &block in create_engine::Block::ALL.iter() {
+            r.block_part(states::key(block), CreateBlock);
+        }
+        glue::net::register(r, SUBSYSTEMS);
+        for s in SUBSYSTEMS {
+            s.register(r, cx);
+        }
+    }
+
+    fn standalone_models(&self, _cx: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>) {
+        let mut models = Vec::new();
+        for s in SUBSYSTEMS {
+            s.standalone_models(&mut models);
+        }
+        for model in models {
+            event.models.push(model);
+        }
+    }
+
+    /// `AllBlocks.CONTROLLER_RAIL.color(..)`: the controller rail's middle in the redstone
+    /// colour of its `power` (`RedStoneWireBlock.getColorForPower`).
+    fn register_block_tint_sources(
+        &self,
+        _cx: &RegistrationContext,
+        event: &mut mod_api::RegisterBlockTintSourcesEvent<'_>,
+    ) {
+        event.sources.register(
+            vec![mod_api::TintLayer::Vanilla(mod_api::VanillaTint::Redstone)],
+            vec!["create:controller_rail".to_owned()],
+        );
+    }
+
+    fn world_lifecycle(&self, _host: &mut dyn ServerHost, event: &mut WorldLifecycleEvent<'_>) {
+        match event.phase {
+            WorldPhase::WorldCloseFinal
+            | WorldPhase::WorldOpenFailed
+            | WorldPhase::WorldCloseFailed => {
+                for s in SUBSYSTEMS {
+                    s.world_closed();
+                }
+                world::close();
+                persist::clear();
+                glue::entity_data::clear();
+                glue::net::clear();
+                glue::forget_columns();
+            }
+            _ => {}
+        }
+    }
+
+    /// A level opened, before any of its chunks: the first opens Create's world.
+    fn level_load(&self, host: &mut dyn ServerHost, event: &mut LevelLoadEvent<'_>) {
+        if !world::is_open() && world::open(&*host) {
+            for s in SUBSYSTEMS {
+                s.world_opened(host);
+            }
+        }
+        if let (Some(dim), Some(level)) = (
+            world::level_index(event.dimension),
+            host.level(event.dimension),
+        ) {
+            world::note_level(level, dim);
+        }
+    }
+
+    fn server_tick(&self, host: &mut dyn ServerHost, event: &mut mod_api::ServerTickEvent<'_>) {
+        if let mod_api::ServerTickPhase::ServerTickStart { world_running } = event.phase {
+            world::set_running(world_running);
+            if world::is_open() {
+                glue::items::refresh_item_groups(host);
+            }
+        }
+    }
+
+    fn tags_updated(&self, side: HostSide, event: &mut TagsUpdatedEvent) {
+        if !matches!(event.cause, mod_api::TagsUpdateCause::ServerDataLoad { .. }) {
+            return;
+        }
+        let HostSide::Server(host) = side else {
+            return;
+        };
+        let cx: &dyn mod_api::Host = &*host;
+        for s in SUBSYSTEMS {
+            s.tags_updated(cx);
+        }
+    }
+
+    fn chunk_load(&self, host: &mut dyn ServerHost, event: &mut ChunkLoadEvent<'_>) {
+        glue::ensure_column(host, event.dimension, event.chunk);
+    }
+
+    fn chunk_unload(&self, host: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>) {
+        let Some(dim) = world::level_index(event.dimension) else {
+            return;
+        };
+        if let Some(level) = host.level(event.dimension) {
+            glue::entity_data::column_unloaded(level, event.chunk);
+        }
+        glue::forget_column(dim, event.chunk);
+        for s in SUBSYSTEMS {
+            s.chunk_unload(dim, event.chunk);
+        }
+    }
+
+    /// Every committed server block change: vanilla changes notify adjacent
+    /// fluid pipes; Create changes also reach the other subsystems.
+    fn block_changed(&self, _level: &dyn LevelHost, event: &mut BlockChangedEvent) {
+        let (old, new) = (states::id_or_none(event.old), states::id_or_none(event.new));
+        let Some(dim) = world::level_index(event.dimension.key().id()) else {
+            return;
+        };
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        if old == 0 && new == 0 {
+            world::with_world(|w| {
+                w.fluid_neighbour_changed(dim, pos);
+                if event.old != event.new {
+                    w.funnel_neighbour_changed(dim, pos);
+                }
+            });
+            return;
+        }
+        for s in SUBSYSTEMS {
+            // Horizon: the change's flags aren't told; read as a plain update.
+            s.block_changed(dim, pos, old, new, glue::server::update_all());
+        }
+    }
+
+    fn fluid_tick(&self, level: &dyn LevelHost, event: &mut mod_api::FluidTickEvent<'_>) -> Flow {
+        for s in SUBSYSTEMS {
+            s.fluid_tick(level, event);
+        }
+        if event.cancelled {
+            Flow::Cancel
+        } else {
+            Flow::Continue
+        }
+    }
+
+    fn level_tick_pre(&self, host: HostSide, event: &mut mod_api::LevelTickPreEvent) {
+        let HostSide::Server(host) = host else {
+            return;
+        };
+        let Some(dimension) = event.level.dimension().id(&*host) else {
+            return;
+        };
+        let Some(mut lv) = ServerLevel::new(host, &dimension) else {
+            return;
+        };
+        glue::load_entities(&mut lv);
+        if !world::running() {
+            return;
+        }
+        glue::fluids::tick_pipe_shapes(&mut lv);
+        world::with_world(|w| w.dims[lv.dim].fluid_transport.begin_tick());
+    }
+
+    fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent) {
+        let HostSide::Server(host) = host else {
+            return;
+        };
+        let Some(dimension) = event.level.dimension().id(&*host) else {
+            return;
+        };
+        glue::net::flush(host);
+        let Some(mut lv) = ServerLevel::new(host, &dimension) else {
+            return;
+        };
+        // Data a placement or a command gave a block entity during the tick is read before the
+        // entity's first tick, as `loadWithComponents` reads it at once.
+        glue::load_entities(&mut lv);
+        // A frozen server ticks no block entity, so only what Create runs from its own level
+        // tick goes on (`CommonEvents.onServerWorldTick`: the railways).
+        let running = world::running();
+        glue::kinetics::show_freeze(&mut lv);
+        for s in SUBSYSTEMS {
+            if running || s.runs_frozen() {
+                s.level_tick(&mut lv);
+            }
+        }
+        persist::publish(&mut lv);
+    }
+
+    fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>) {
+        if !world::is_open() {
+            return;
+        }
+        let Some(player) = host.player(event.player) else {
+            return;
+        };
+        for s in SUBSYSTEMS {
+            s.player_joined(host, player);
+        }
+    }
+
+    fn player_logged_out(&self, _host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>) {
+        glue::equipment::player_logged_out(event.player);
+    }
+
+    fn client_tick_post(&self, host: &mut dyn ClientHost, _event: &mut ClientTickPostEvent) {
+        for s in SUBSYSTEMS {
+            s.client_tick(host);
+        }
+    }
+
+    fn model_baking_completed(
+        &self,
+        host: &mut dyn ClientHost,
+        _event: &mut mod_api::ModelBakingCompletedEvent,
+    ) {
+        for s in SUBSYSTEMS {
+            s.models_baked(host);
+        }
+    }
+
+    fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow {
+        let mut placed = glue::subsystem::Placed {
+            placer: event.placer,
+            pos: event.pos,
+            state: event.state,
+            cancelled: event.cancelled,
+        };
+        let flow = until_cancel(|s| s.entity_place(host, &mut placed));
+        event.cancelled = placed.cancelled;
+        flow
+    }
+
+    fn register_particle_providers(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut mod_api::RegisterParticleProvidersEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.particle_providers(&mut *event.providers);
+        }
+    }
+
+    fn register_entity_renderers(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut mod_api::RegisterEntityRenderersEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.entity_renderers(event.renderers);
+        }
+    }
+
+    /// The glue's textured world pipelines (`glue::pipelines`, the placement ghosts').
+    fn register_render_pipelines(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut mod_api::RegisterRenderPipelinesEvent<'_>,
+    ) {
+        glue::pipelines::register(event);
+        glue::interaction::register_pipelines(event);
+    }
+
+    fn render_frame_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        _event: &mut mod_api::RenderFramePreEvent,
+    ) {
+        glue::equipment::grip_frame();
+        glue::equipment::read_worn(host);
+    }
+
+    /// Create's diving gear and cardboard armour on the player models (`BacktankArmorLayer`,
+    /// `HumanoidArmorLayer` with Create's textures).
+    fn register_entity_layers(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut mod_api::RegisterEntityLayersEvent<'_>,
+    ) {
+        glue::equipment::register_layers(&mut *event.layers);
+    }
+
+    /// Create's tab shows the backtanks full (`AllCreativeModeTabs.makeStackFunc`).
+    fn build_creative_mode_tab_contents(
+        &self,
+        _host: &mut dyn ClientHost,
+        event: &mut mod_api::BuildCreativeModeTabContentsEvent<'_>,
+    ) {
+        glue::equipment::creative_tab(event);
+    }
+
+    fn render_hand(
+        &self,
+        _host: &dyn ClientHost,
+        event: &mut mod_api::RenderHandEvent<'_, '_>,
+    ) -> Flow {
+        glue::equipment::grip_hand(event.render);
+        Flow::Continue
+    }
+
+    fn register_special_model_renderer(
+        &self,
+        _context: &RegistrationContext,
+        event: &mut mod_api::RegisterSpecialModelRendererEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.special_model_renderers(&mut *event.renderers);
+        }
+    }
+
+    fn right_click_block(&self, mut host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow {
+        until_cancel(|s| s.right_click_block(reborrow(&mut host), event))
+    }
+
+    fn right_click_item(&self, mut host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow {
+        until_cancel(|s| s.right_click_item(reborrow(&mut host), event))
+    }
+
+    fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow {
+        until_cancel(|s| s.left_click_block(host, event))
+    }
+
+    fn player_pick_item(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::PlayerPickItemEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.player_pick_item(host, event))
+    }
+
+    fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow {
+        until_cancel(|s| s.break_block(host, event))
+    }
+
+    fn block_drops(&self, level: &dyn LevelHost, event: &mut mod_api::BlockDropsEvent<'_>) -> Flow {
+        until_cancel(|s| s.block_drops(level, event))
+    }
+
+    fn entity_interact(
+        &self,
+        mut host: HostSide,
+        event: &mut EntityInteractEvent<'_>,
+    ) -> Option<InteractionResult> {
+        SUBSYSTEMS
+            .iter()
+            .find_map(|s| s.entity_interact(reborrow(&mut host), event))
+    }
+
+    fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow {
+        until_cancel(|s| s.attack_entity(host, event))
+    }
+
+    fn hears_projectile_impacts(
+        &self,
+        _host: &dyn mod_api::Host,
+        event: &mut mod_api::HearsProjectileImpactsEvent,
+    ) {
+        event.hears |= SUBSYSTEMS.iter().any(|s| s.hears_projectile_impacts());
+    }
+
+    fn projectile_impact(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::ProjectileImpactEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.projectile_impact(host, event))
+    }
+
+    fn entity_mount(&self, host: &mut dyn ServerHost, event: &mut EntityMountEvent<'_>) -> Flow {
+        until_cancel(|s| s.entity_mount(host, event))
+    }
+
+    fn entity_join_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut EntityJoinLevelEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.entity_join_level(host, event))
+    }
+
+    fn entity_leave_level(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::EntityLeaveLevelEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.entity_leave_level(host, event);
+        }
+    }
+
+    fn key_mapping_pre(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut KeyMappingPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.key_mapping_pre(host, event))
+    }
+
+    fn player_tick_pre(&self, mut host: HostSide, event: &mut mod_api::PlayerTickPreEvent) {
+        for s in SUBSYSTEMS {
+            s.player_tick_pre(reborrow(&mut host), event);
+        }
+    }
+
+    fn player_tick_post(&self, mut host: HostSide, event: &mut PlayerTickPostEvent) {
+        for s in SUBSYSTEMS {
+            s.player_tick(reborrow(&mut host), event);
+        }
+    }
+
+    /// Hot: an entity on the ground over a belt or ejector, each tick it moves.
+    fn block_step_on(&self, event: &mut mod_api::BlockStepOnEvent<'_>) {
+        glue::logistics::step_on(event);
+    }
+
+    fn living_breathe(
+        &self,
+        _context: &dyn mod_api::LoopContext,
+        event: &mut mod_api::LivingBreatheEvent<'_>,
+    ) {
+        glue::equipment::living_breathe(event);
+    }
+
+    fn living_incoming_damage(
+        &self,
+        level: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::LivingIncomingDamageEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.living_incoming_damage(level, event))
+    }
+
+    fn living_knockback(
+        &self,
+        level: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::LivingKnockbackEvent<'_>,
+    ) -> Flow {
+        for s in SUBSYSTEMS {
+            s.living_knockback(level, event);
+        }
+        Flow::Continue
+    }
+
+    fn render_fog(&self, host: &dyn ClientHost, event: &mut mod_api::RenderFogEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.render_fog(host, event);
+        }
+    }
+
+    /// Each subsystem's usages, run by that subsystem.
+    fn register_commands(&self, host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>) {
+        for s in SUBSYSTEMS {
+            let mut usages = Vec::new();
+            s.register_commands(host, &mut usages);
+            event.commands.extend(usages);
+        }
+    }
+
+    /// Each subsystem's usages, run by the first subsystem that takes the invocation.
+    fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut mod_api::RunModCommandEvent<'_>) -> Flow {
+        let mut call = glue::subsystem::CommandCall {
+            source: event.source,
+            command: event.command,
+        };
+        until_cancel(|s| s.run_mod_command(host, &mut call))
+    }
+
+    fn level_save(&self, host: &mut dyn ServerHost, event: &mut LevelSaveEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.level_save(host, event);
+        }
+    }
+
+    fn input_key(&self, host: &mut dyn ClientHost, event: &mut InputKeyEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.input_key(host, event);
+        }
+        for s in SUBSYSTEMS {
+            s.input_handled(host);
+        }
+    }
+
+    fn mouse_button_post(
+        &self,
+        host: &mut dyn ClientHost,
+        _event: &mut mod_api::MouseButtonPostEvent,
+    ) {
+        for s in SUBSYSTEMS {
+            s.input_handled(host);
+        }
+    }
+
+    fn camera_pose(&self, host: &dyn ClientHost, event: &mut CameraPoseEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.camera_pose(host, event);
+        }
+    }
+
+    fn mouse_scrolling(&self, host: &mut dyn ClientHost, event: &mut MouseScrollingEvent) -> Flow {
+        until_cancel(|s| s.mouse_scrolling(host, event))
+    }
+
+    fn client_mining_predict(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut mod_api::ClientMiningPredictEvent,
+    ) -> Flow {
+        until_cancel(|s| s.client_mining_predict(host, event))
+    }
+
+    fn interaction_key_mapping_triggered(
+        &self,
+        host: &mut dyn ClientHost,
+        event: &mut InteractionKeyMappingTriggeredEvent,
+    ) -> Flow {
+        until_cancel(|s| s.interaction_key(host, event))
+    }
+
+    fn block_highlight(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut mod_api::BlockHighlightEvent,
+    ) -> Flow {
+        until_cancel(|s| s.block_highlight(host, event))
+    }
+
+    fn movement_input(&self, host: &dyn ClientHost, event: &mut mod_api::MovementInputEvent) {
+        for s in SUBSYSTEMS {
+            s.movement_input_update(host, event);
+        }
+        glue::equipment::sample_movement(event);
+    }
+
+    fn data_pack_files(
+        &self,
+        _host: &mut dyn ServerHost,
+        event: &mut mod_api::DataPackFilesEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.data_pack_files(event.files);
+        }
+    }
+
+    fn client_information_updated(
+        &self,
+        _host: &mut dyn ServerHost,
+        event: &mut mod_api::ClientInformationUpdatedEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.client_info(event.player, event.new);
+        }
+    }
+
+    fn living_entity_use_item_tick(
+        &self,
+        host: HostSide,
+        event: &mut mod_api::LivingEntityUseItemTickEvent<'_>,
+    ) -> Flow {
+        if let HostSide::Server(host) = host {
+            for s in SUBSYSTEMS {
+                s.use_item_tick(&mut *host, event);
+            }
+        }
+        Flow::Continue
+    }
+
+    fn living_entity_use_item_finish(
+        &self,
+        host: HostSide,
+        event: &mut mod_api::LivingEntityUseItemFinishEvent<'_>,
+    ) {
+        if let HostSide::Server(host) = host {
+            for s in SUBSYSTEMS {
+                s.use_item_finished(&mut *host, event);
+            }
+        }
+    }
+
+    fn render_level_stage(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut mod_api::RenderLevelStageEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.render_level_stage(host, event);
+        }
+    }
+
+    fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.render_gui_post(host, event);
+        }
+    }
+
+    fn player_container_open(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerOpenEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.player_container_open(host, event);
+        }
+    }
+
+    fn player_container_close(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut PlayerContainerCloseEvent<'_>,
+    ) {
+        for s in SUBSYSTEMS {
+            s.player_container_close(host, event);
+        }
+    }
+
+    fn menu_closed(&self, host: &mut dyn ServerHost, event: &mut MenuClosedEvent) {
+        for s in SUBSYSTEMS {
+            s.menu_closed(host, event);
+        }
+    }
+
+    fn add_server_reload_listeners(
+        &self,
+        _cx: &dyn mod_api::Host,
+        event: &mut mod_api::AddServerReloadListenersEvent<'_>,
+    ) {
+        glue::items::add_reload_listeners(event.listeners);
+    }
+
+    fn item_toss(&self, host: &mut dyn ServerHost, event: &mut mod_api::ItemTossEvent) -> Flow {
+        glue::advancements::item_tossed(host, event);
+        Flow::Continue
+    }
+
+    fn player_item_smithed(
+        &self,
+        host: &mut dyn ServerHost,
+        event: &mut mod_api::PlayerItemSmithedEvent<'_>,
+    ) {
+        glue::advancements::item_smithed(host, event);
+    }
+
+    fn item_tooltip(&self, host: &dyn ClientHost, event: &mut mod_api::ItemTooltipEvent<'_>) {
+        glue::items::item_tooltip(host, event);
+    }
+
+    fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.screen_render_post(host, event);
+        }
+    }
+
+    fn screen_mouse_button_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonPressedPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_mouse_pressed(host, event))
+    }
+
+    fn screen_mouse_button_released_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseButtonReleasedPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_mouse_released(host, event))
+    }
+
+    fn screen_mouse_scrolled_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenMouseScrolledPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_mouse_scrolled(host, event))
+    }
+
+    fn screen_key_pressed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenKeyPressedPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_key_pressed(host, event))
+    }
+
+    fn screen_key_released_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut mod_api::ScreenKeyReleasedPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_key_released(host, event))
+    }
+
+    fn screen_char_typed_pre(
+        &self,
+        host: &dyn ClientHost,
+        event: &mut ScreenCharTypedPreEvent<'_>,
+    ) -> Flow {
+        until_cancel(|s| s.screen_char_typed(host, event))
+    }
+
+    fn screen_closing(&self, host: &dyn ClientHost, event: &mut ScreenClosingEvent<'_>) {
+        for s in SUBSYSTEMS {
+            s.screen_closing(host, event);
+        }
+    }
+
+    fn client_level_unload(
+        &self,
+        host: &mut dyn ClientHost,
+        _event: &mut ClientLevelUnloadEvent<'_>,
+    ) {
+        glue::client_reset(host);
+    }
+
+    fn client_setup(
+        &self,
+        cx: &mut dyn ClientHost,
+        _event: &mut mod_api::ClientSetupEvent,
+    ) {
+        glue::pipelines::bind_steam_jets(cx.render_assets());
+    }
+
+    /// Refresh handles and models after a new resource generation is published.
+    fn client_resources_reloaded(
+        &self,
+        cx: &mut dyn ClientHost,
+        _event: &mut mod_api::ClientResourcesReloadedEvent,
+    ) {
+        glue::models::forget();
+        glue::schematics::forget_models();
+        glue::pipelines::bind_steam_jets(cx.render_assets());
+    }
+}
+
+/// Asks each subsystem in order until one cancels.
+fn until_cancel(mut f: impl FnMut(&dyn glue::subsystem::Subsystem) -> Flow) -> Flow {
+    for s in SUBSYSTEMS {
+        if let Flow::Cancel = f(*s) {
+            return Flow::Cancel;
+        }
+    }
+    Flow::Continue
+}
+
+/// The same host again, for the next subsystem.
+fn reborrow<'a>(host: &'a mut HostSide<'_>) -> HostSide<'a> {
+    match host {
+        HostSide::Server(h) => HostSide::Server(&mut **h),
+        HostSide::Client(h) => HostSide::Client(&mut **h),
+    }
+}
+
+/// Every Create block's part: the engine's per-block moments. Subsystems attach their own
+/// parts to their own blocks for the rest.
+struct CreateBlock;
+
+#[mod_api::horizon_part]
+impl BlockPart for CreateBlock {
+    /// A neighbour of a Create block changed (`neighborChanged`). Runs inside the write: the
+    /// subsystems note it and act in the level tick.
+    fn neighbor_changed(&self, _level: &mut dyn LevelTicksHost, event: &mut NeighborChangedEvent) {
+        let Some(state) = states::id(event.state) else {
+            return;
+        };
+        let Some(dim) = world::level_index(event.dimension.key().id()) else {
+            return;
+        };
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        for s in SUBSYSTEMS {
+            s.neighbor_changed(dim, pos, state);
+        }
+    }
+}
+
+/// The mod's compiled identity for a game that links it statically (the Switch build).
+pub const BUILT: &[mod_api::__private::native::BuiltMod] =
+    &[mod_api::__private::native::BuiltMod {
+        id: "create",
+        version: "6.0.11",
+        side: mod_api::Side::Both,
+    }];
+
+/// The mod entry a statically linked game registers before `main_with`.
+pub fn entry() -> mod_api::ModEntry {
+    // `hooks()` is generated by `#[mod_api::horizon_mod]` at module scope.
+    mod_api::ModEntry::new("create", hooks())
+}

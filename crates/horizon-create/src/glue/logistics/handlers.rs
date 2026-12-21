@@ -1,0 +1,843 @@
+//! What Create's depots, item vaults and chutes give and take through `ITEMS`, for hoppers,
+//! pipes and other mods (their `IItemHandler`s), ahead of the game's plain slots: their stacks
+//! live in their block entities' slots, so the game's journal covers every write. The engine
+//! learns of a change at its commit (`contents_changed`), but for a depot's held stack: the
+//! game tells of no write to a mod's own block entity, so its handler sets it as it moves.
+
+use super::super::states;
+use super::super::world::{level_index, with_world};
+use crate::glue::items::filters;
+use create_engine::Block;
+use mod_api::{
+    BlockEntityRef, BlockSide, ItemResource, ItemStack, LevelRef, ResourceHandler, ServerHost,
+    Transaction,
+};
+
+/// The engine's index of `level`.
+fn dim_of(host: &dyn mod_api::Host, level: LevelRef) -> Option<usize> {
+    level_index(&level.dimension().id(host)?)
+}
+
+/// The Create block at `pos` and its state's facts.
+fn block_at(
+    host: &dyn mod_api::Host,
+    level: LevelRef,
+    pos: [i32; 3],
+) -> Option<(Block, create_engine::parts::StateInfo)> {
+    let id = states::id(level.block_state(host, pos)?)?;
+    with_world(|w| w.table.get(id).map(|(b, i)| (b, *i))).flatten()
+}
+
+/// Offers the handler `side` asks the block of: a depot's, a belt segment's, a vault's or a
+/// chute's; none for the rest.
+pub fn offer(
+    _level: &dyn mod_api::LevelHost,
+    side: BlockSide,
+    state: mod_api::BlockState,
+    _entity: BlockEntityRef,
+    offer: &mut crate::glue::compat::BlockCapabilityOffer<'_, dyn ResourceHandler<ItemResource>>,
+) {
+    if let Some(handler) = provide(side, state) {
+        offer.offer(|| handler);
+    }
+}
+
+fn provide(
+    side: BlockSide,
+    state: mod_api::BlockState,
+) -> Option<Box<dyn ResourceHandler<ItemResource>>> {
+    let id = states::id(state)?;
+    let block = with_world(|w| w.table.get(id).map(|(b, _)| b)).flatten()?;
+    let dim = super::super::world::level_of(side.level)?;
+    let at = At {
+        level: side.level,
+        pos: side.pos,
+        dim,
+    };
+    match block {
+        Block::Depot | Block::WeightedEjector => Some(Box::new(DepotItems(at))),
+        Block::Belt => {
+            // `BeltBlockEntity.registerCapabilities`: none where the belt cannot transport
+            // (`canTransportObjects`: not sideways or vertical).
+            let transports = with_world(|w| {
+                let Some(c) = w.dims[dim].belt_of.get(&side.pos).copied() else {
+                    return false;
+                };
+                w.dims[dim]
+                    .belts
+                    .get(&c)
+                    .is_some_and(|b| b.segment.transports())
+            })
+            .unwrap_or(false);
+            transports.then(|| Box::new(BeltItems(at)) as Box<dyn ResourceHandler<ItemResource>>)
+        }
+        Block::ItemVault => {
+            let parts = with_world(|w| w.dims[dim].vaults.inventory(side.pos)).flatten()?;
+            Some(Box::new(VaultItems { at, parts }))
+        }
+        Block::Chute | Block::SmartChute => Some(Box::new(ChuteItems(at))),
+        // `ItemDrainBlockEntity.registerCapabilities`: only on a horizontal face.
+        Block::ItemDrain => {
+            let face = side
+                .side
+                .filter(|d| !matches!(d, mod_api::Direction::Up | mod_api::Direction::Down))?;
+            Some(Box::new(DrainItems { at, face }))
+        }
+        Block::BrassTunnel => Some(Box::new(TunnelItems(at))),
+        Block::Packager | Block::Repackager | Block::PackageFrogport => {
+            crate::glue::packages::packager_items(side, dim)
+        }
+        b if create_engine::dye::is_postbox(b) => crate::glue::packages::packager_items(side, dim),
+        _ => None,
+    }
+}
+
+#[derive(Clone, Copy)]
+struct At {
+    level: LevelRef,
+    pos: [i32; 3],
+    dim: usize,
+}
+
+impl At {
+    fn entity(&self, host: &dyn mod_api::Host, pos: [i32; 3]) -> Option<BlockEntityRef> {
+        host.block_entity(self.level, pos)
+    }
+}
+
+fn read(host: &dyn mod_api::Host, e: Option<BlockEntityRef>, slot: usize) -> Option<ItemStack> {
+    e?.item_slot(host, slot as u32).ok().flatten()
+}
+
+fn limit(host: &dyn mod_api::Host, resource: &ItemResource) -> u32 {
+    host.max_stack_size(resource.item())
+        .unwrap_or(64)
+        .clamp(1, 64)
+}
+
+/// `getStackInSlot(slot).getOrDefault(MAX_STACK_SIZE, 64)`.
+fn held_limit(host: &dyn mod_api::Host, e: Option<BlockEntityRef>, slot: usize) -> u32 {
+    read(host, e, slot).map_or(64, |s| host.max_stack_size(s.item()).unwrap_or(64))
+}
+
+/// Takes up to `amount` of `resource` out of slot `slot` of `e`.
+fn take(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    e: Option<BlockEntityRef>,
+    slot: usize,
+    resource: &ItemResource,
+    amount: u32,
+) -> u32 {
+    let Some(e) = e else { return 0 };
+    let Some(held) = read(&*host, Some(e), slot) else {
+        return 0;
+    };
+    if !resource.matches(&held) {
+        return 0;
+    }
+    let n = held.count().min(amount);
+    if n == 0 {
+        return 0;
+    }
+    let rest = held.shrink(n);
+    match e.set_item_slot(host, tx, slot as u32, rest) {
+        Ok(_) => n,
+        Err(_) => 0,
+    }
+}
+
+/// Puts up to `amount` of `resource` onto slot `slot` of `e`, up to `room` in all there.
+fn put(
+    host: &mut dyn ServerHost,
+    tx: &Transaction,
+    e: BlockEntityRef,
+    slot: usize,
+    resource: &ItemResource,
+    amount: u32,
+    room: u32,
+) -> u32 {
+    let held = read(&*host, Some(e), slot);
+    let now = held.as_ref().map_or(0, ItemStack::count);
+    if held.as_ref().is_some_and(|h| !resource.matches(h)) {
+        return 0;
+    }
+    let n = amount.min(room.saturating_sub(now));
+    if n == 0 {
+        return 0;
+    }
+    let Some(stack) = resource.to_stack(now + n) else {
+        return 0;
+    };
+    match e.set_item_slot(host, tx, slot as u32, Some(stack)) {
+        Ok(_) => n,
+        Err(_) => 0,
+    }
+}
+
+/// `DepotItemHandler` (the ejector's `DepotBehaviour` too): in only to the held slot; a depot
+/// while it holds nothing (`canMergeItems` false), an ejector only while charged, merging onto
+/// what it holds up to its stack size (`enableMerging`, `getRemainingSpace`); out of every slot.
+/// The held stack's motion and what goes onto an ejector already holding a stack (`incoming`)
+/// are kept in the engine: a transaction that later aborts cannot take them back (as with a
+/// belt's handler; `items::insert_room` answers ejectors from the engine).
+struct DepotItems(At);
+
+impl DepotItems {
+    /// `insertItem` on an ejector (`DepotBehaviour.insert` with merging): onto an empty one
+    /// into the held slot, journaled, arriving from above (`handler_motion`); onto a held stack
+    /// into `incoming` at once.
+    fn merge(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        e: BlockEntityRef,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let Some(stack) = resource
+            .to_stack(amount.min(u32::from(u8::MAX)))
+            .filter(|_| amount > 0)
+        else {
+            return 0;
+        };
+        let Some(dimension) = self.0.level.dimension().id(&*host) else {
+            return 0;
+        };
+        let Some(mut lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+            return 0;
+        };
+        let key = super::items::key_of(&*lv.host, &stack);
+        let count = stack.count().min(u32::from(u8::MAX)) as u8;
+        let pos = self.0.pos;
+        let motion = super::depot::handler_motion(&lv, pos, &key);
+        let held = read(&*lv.host, Some(e), 0).is_some();
+        let left = super::depot::merge_insert(&mut lv, pos, &key, count, motion, !held);
+        let n = u32::from(count - left);
+        if held {
+            return n;
+        }
+        let n = put(host, tx, e, 0, resource, n, n);
+        if n > 0 {
+            with_world(|w| w.depot_put(self.0.dim, pos, Some(motion)));
+        }
+        n
+    }
+
+    /// `DepotBehaviour.insert` onto an empty depot: the stack put into its held slot is its held
+    /// stack, arriving from above (`handler_motion`).
+    fn arrived(&self, host: &mut dyn ServerHost, e: BlockEntityRef) {
+        let Some(dimension) = self.0.level.dimension().id(&*host) else {
+            return;
+        };
+        let Some(lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+            return;
+        };
+        let Some(stack) = read(&*lv.host, Some(e), 0) else {
+            return;
+        };
+        let key = super::items::key_of(&*lv.host, &stack);
+        let motion = super::depot::handler_motion(&lv, self.0.pos, &key);
+        with_world(|w| w.depot_put(self.0.dim, self.0.pos, Some(motion)));
+        // Its `DEPOT_PLOP` once the transaction is known to have kept the stack.
+        super::depot::landed_later(self.0.dim, self.0.pos);
+    }
+}
+
+impl ResourceHandler<ItemResource> for DepotItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        create_engine::depot::SLOTS
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map(|s| ItemResource::of(&s))
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map_or(0, |s| s.count())
+    }
+    /// `getSlotLimit`: the main slot's `maxStackSize` (an ejector's setting, else the held
+    /// stack's), 64 for the outputs.
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        let resource = Some(resource);
+        if let Some(resource) = resource {
+            return limit(&*host, resource);
+        }
+        if index != 0 {
+            return 64;
+        }
+        let ejector = with_world(|w| {
+            w.dims[self.0.dim]
+                .ejectors
+                .get(&self.0.pos)
+                .map(|e| u32::from(e.max_stack))
+        })
+        .flatten();
+        ejector.unwrap_or_else(|| held_limit(&*host, self.0.entity(&*host, self.0.pos), 0))
+    }
+    fn is_valid(&self, _host: &mut dyn ServerHost, index: usize, _: &ItemResource) -> bool {
+        index == 0
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some(e) = self.0.entity(&*host, self.0.pos) else {
+            return 0;
+        };
+        let slots: Vec<Option<ItemStack>> = (0..create_engine::depot::SLOTS)
+            .map(|i| read(&*host, Some(e), i))
+            .collect();
+        if with_world(|w| w.dims[self.0.dim].ejectors.contains_key(&self.0.pos)) == Some(true) {
+            return self.merge(host, tx, e, resource, amount);
+        }
+        if slots.iter().any(Option::is_some) {
+            return 0;
+        }
+        let max = limit(&*host, resource);
+        let n = put(host, tx, e, 0, resource, amount, max);
+        if n > 0 {
+            self.arrived(host, e);
+        }
+        n
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let e = self.0.entity(&*host, self.0.pos);
+        let n = take(host, tx, e, index, resource, amount);
+        // `extractItem`: a held stack taken whole is no longer held.
+        if n > 0 && index == 0 && read(&*host, e, 0).is_none() {
+            with_world(|w| w.depot_put(self.0.dim, self.0.pos, None));
+        }
+        n
+    }
+}
+
+/// `ItemHandlerBeltSegment` (registered by `BeltBlockEntity.registerCapabilities`): the belt
+/// segment's own slot. In: onto the segment while `canInsertAt` allows, limited to one stack,
+/// from the next tick (`addItem`); out: `getStackAtOffset`, split in place, one it empties only
+/// marked `toRemove`. The stack lives in the engine, so an insert the host's transaction later
+/// aborts cannot be taken back (no caller of this mod does: `insert_room` answers belts from
+/// the engine, and the game's own moves commit).
+struct BeltItems(At);
+
+impl BeltItems {
+    /// `getStackAtOffset(offset)`: the engine's first item inside the segment at `pos`, with
+    /// the segment's offset in its belt.
+    fn stack_at(
+        &self,
+        host: &dyn mod_api::Host,
+    ) -> Option<([i32; 3], i32, create_engine::belt::Item)> {
+        let dim = dim_of(host, self.0.level)?;
+        with_world(|w| {
+            let d = &w.dims[dim];
+            let c = d.belt_of.get(&self.0.pos).copied()?;
+            let b = d.belts.get(&c)?;
+            if !b.segment.transports() {
+                return None;
+            }
+            let i = b.chain.iter().position(|p| *p == self.0.pos)? as i32;
+            b.items.stack_at(i).map(|s| (c, i, s.clone()))
+        })
+        .flatten()
+    }
+}
+
+impl ResourceHandler<ItemResource> for BeltItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        1
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        if index != 0 {
+            return None;
+        }
+        let (_, _, item) = self.stack_at(&*host)?;
+        let dimension = self.0.level.dimension().id(&*host)?;
+        let lv = super::super::server::ServerLevel::new(host, &dimension)?;
+        super::belt::belt_stack(&lv, &item).map(|s| ItemResource::of(&s))
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        self.stack_at(&*host)
+            .map_or(0, |(_, _, s)| u32::from(s.count))
+    }
+    /// `getSlotLimit`: the stack at the offset's own limit, else 64.
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        let resource = Some(resource);
+        match resource {
+            Some(resource) => limit(&*host, resource),
+            None => self
+                .resource(host, index)
+                .map_or(64, |r| host.max_stack_size(r.item()).unwrap_or(64)),
+        }
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some(stack) = resource.to_stack(amount.min(u32::from(u8::MAX))) else {
+            return 0;
+        };
+        let Some(dimension) = self.0.level.dimension().id(&*host) else {
+            return 0;
+        };
+        let Some(mut lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+            return 0;
+        };
+        // `insertItem`: canInsertAt, the count limited to one stack, the rest refused.
+        let (id, progress) = super::belt::belt_name(&*lv.host, &stack);
+        let count = stack.count().min(u32::from(u8::MAX)) as u8;
+        match super::belt::put_on_from_above(&mut lv, self.0.pos, &id, count, progress, false) {
+            Some(left) => u32::from(count - left),
+            None => 0,
+        }
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some((c, segment, item)) = self.stack_at(&*host) else {
+            return 0;
+        };
+        let Some(dimension) = self.0.level.dimension().id(&*host) else {
+            return 0;
+        };
+        let Some(lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+            return 0;
+        };
+        if !super::belt::belt_stack(&lv, &item).is_some_and(|s| resource.matches(&s)) {
+            return 0;
+        }
+        let dim = lv.dim;
+        with_world(|w| {
+            let d = &mut w.dims[dim];
+            let b = d.belts.get_mut(&c)?;
+            let taken = b
+                .items
+                .extract_at(segment, amount.min(u32::from(u8::MAX)) as u8, false)?
+                .1;
+            if taken > 0 {
+                d.belt_changes.push(c);
+            }
+            Some(u32::from(taken))
+        })
+        .flatten()
+        .unwrap_or(0)
+    }
+}
+/// `ItemVaultBlockEntity`'s capability: the whole vault's stacks (`CombinedInvWrapper` of each
+/// block's `ItemStackHandler`, `vaultCapacity` stacks a block), in and out through any face.
+struct VaultItems {
+    at: At,
+    parts: Vec<[i32; 3]>,
+}
+
+impl VaultItems {
+    fn slot(&self, index: usize) -> Option<([i32; 3], usize)> {
+        let n = create_engine::vault::SLOTS;
+        Some((*self.parts.get(index / n)?, index % n))
+    }
+}
+
+impl ResourceHandler<ItemResource> for VaultItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        self.parts.len() * create_engine::vault::SLOTS
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        let (pos, slot) = self.slot(index)?;
+        read(&*host, self.at.entity(&*host, pos), slot).map(|s| ItemResource::of(&s))
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        let Some((pos, slot)) = self.slot(index) else {
+            return 0;
+        };
+        read(&*host, self.at.entity(&*host, pos), slot).map_or(0, |s| s.count())
+    }
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        _index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        let resource = Some(resource);
+        resource.map_or(64, |r| limit(&*host, r))
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let Some((pos, slot)) = self.slot(index) else {
+            return 0;
+        };
+        let Some(e) = self.at.entity(&*host, pos) else {
+            return 0;
+        };
+        let room = limit(&*host, resource);
+        put(host, tx, e, slot, resource, amount, room)
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let Some((pos, slot)) = self.slot(index) else {
+            return 0;
+        };
+        let e = self.at.entity(&*host, pos);
+        take(host, tx, e, slot, resource, amount)
+    }
+}
+
+/// `ChuteItemHandler`: one stack, taken only while the chute holds nothing and it may take
+/// the item (`canAcceptItem`: a smart chute's filter, and not while powered).
+struct ChuteItems(At);
+
+impl ResourceHandler<ItemResource> for ChuteItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        1
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map(|s| ItemResource::of(&s))
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map_or(0, |s| s.count())
+    }
+    /// `getSlotLimit`: the held stack's limit, else 64.
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        let resource = Some(resource);
+        match resource {
+            Some(resource) => limit(&*host, resource),
+            None => held_limit(&*host, self.0.entity(&*host, self.0.pos), index),
+        }
+    }
+    fn is_valid(&self, host: &mut dyn ServerHost, index: usize, resource: &ItemResource) -> bool {
+        index == 0 && accepts(&*host, self.0, resource.as_stack())
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 || !accepts(&*host, self.0, resource.as_stack()) {
+            return 0;
+        }
+        let Some(e) = self.0.entity(&*host, self.0.pos) else {
+            return 0;
+        };
+        if read(&*host, Some(e), 0).is_some() {
+            return 0;
+        }
+        let room = limit(&*host, resource);
+        let n = put(host, tx, e, 0, resource, amount, room);
+        if n > 0 {
+            chute_given(host, self.0);
+        }
+        n
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let e = self.0.entity(&*host, self.0.pos);
+        take(host, tx, e, index, resource, amount)
+    }
+}
+
+/// `ChuteItemHandler.insertItem` → `ChuteBlockEntity.setItem`: the stack starts moving from the
+/// top, or from the bottom while the fans blow up the chute. A vanilla hopper's insert reaches
+/// the chute at no commit it hears of (no `contents_changed`), so it is told here; should the
+/// transaction abort, the chute's next tick finds it empty and lets it go again.
+fn chute_given(host: &mut dyn ServerHost, at: At) {
+    let Some(dimension) = at.level.dimension().id(&*host) else {
+        return;
+    };
+    let Some(lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+        return;
+    };
+    let start = if super::chute::chute_motion(&lv, at.pos) > 0.0 {
+        0.0
+    } else {
+        1.0
+    };
+    with_world(|w| {
+        if !w.dims[at.dim].chutes.contains_key(&at.pos) {
+            w.set_chute_position(at.dim, at.pos, start);
+        }
+    });
+}
+
+/// `ChuteBlockEntity.canAcceptItem` / `SmartChuteBlockEntity.canAcceptItem`.
+fn accepts(host: &dyn mod_api::Host, at: At, stack: &ItemStack) -> bool {
+    match block_at(host, at.level, at.pos) {
+        Some((Block::Chute, _)) => true,
+        Some((Block::SmartChute, info)) => {
+            !info.powered
+                && with_world(|w| {
+                    filters::passes(host, w.dims[at.dim].chute_filters.get(&at.pos), stack)
+                })
+                .unwrap_or(false)
+        }
+        _ => false,
+    }
+}
+
+/// `ItemDrainItemHandler` (`ItemDrainBlockEntity.registerCapabilities`: one for each horizontal
+/// face, none up or down): one slot, the stack crossing the drain. In only while it holds
+/// none: one of a stack that can be emptied, else up to a stack (`drain_offer`), set off from
+/// the edge away from the face it came in by (`insertedFrom = side.getOpposite()`); out of what
+/// it holds (`extractItem`), mid-emptying too. The stack is the engine's (a drain's `held`), so
+/// an insert a transaction later aborts is not taken back (as with a belt's handler;
+/// `items::insert_room` answers drains from the engine).
+struct DrainItems {
+    at: At,
+    face: mod_api::Direction,
+}
+
+/// What a drain's handler is offered of `stack`: its name as drains name what they hold
+/// (`items::key_of`) and its count up to its stack size (`ItemHelper.limitCountToMaxStackSize`).
+pub(super) fn drain_offer(host: &dyn mod_api::Host, stack: &ItemStack) -> (String, u8) {
+    let count = stack
+        .count()
+        .min(limit(host, &ItemResource::of(stack)))
+        .min(u32::from(u8::MAX));
+    (super::items::key_of(host, stack), count as u8)
+}
+
+impl DrainItems {
+    /// The stack the drain holds, as an item stack.
+    fn held(&self, host: &dyn mod_api::Host) -> Option<ItemStack> {
+        let held = with_world(|w| {
+            w.dims[self.at.dim]
+                .drains
+                .get(&self.at.pos)
+                .and_then(|d| d.held.clone())
+        })
+        .flatten()?;
+        super::items::stack_of(host, &held.item, u32::from(held.count))
+    }
+}
+
+impl ResourceHandler<ItemResource> for DrainItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        1
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        (index == 0)
+            .then(|| self.held(&*host).map(|s| ItemResource::of(&s)))
+            .flatten()
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        self.held(&*host).map_or(0, |s| s.count())
+    }
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        _index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        limit(&*host, resource)
+    }
+    fn is_valid(&self, _host: &mut dyn ServerHost, index: usize, _: &ItemResource) -> bool {
+        index == 0
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 {
+            return 0;
+        }
+        let Some(stack) = resource.to_stack(amount.min(u32::from(u8::MAX))) else {
+            return 0;
+        };
+        let Some(i) = mod_api::Direction::ALL.iter().position(|d| *d == self.face) else {
+            return 0;
+        };
+        let Some(dimension) = self.at.level.dimension().id(&*host) else {
+            return 0;
+        };
+        let Some(mut lv) = super::super::server::ServerLevel::new(host, &dimension) else {
+            return 0;
+        };
+        let (key, count) = drain_offer(&*lv.host, &stack);
+        let travel = create_engine::kinetics::Dir::ALL[i].opposite();
+        crate::glue::fluids::insert_into_drain_sim(&mut lv, self.at.pos, travel, &key, count, false)
+            .map_or(0, |left| u32::from(count - left))
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        _tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        if index != 0 || !self.held(&*host).is_some_and(|s| resource.matches(&s)) {
+            return 0;
+        }
+        let (dim, pos) = (self.at.dim, self.at.pos);
+        with_world(|w| {
+            let d = w.dims[dim].drains.get_mut(&pos)?;
+            let h = d.held.as_mut()?;
+            let n = h.count.min(amount.min(u32::from(u8::MAX)) as u8);
+            h.count -= n;
+            if h.count == 0 {
+                d.held = None;
+            }
+            if n > 0 {
+                w.mark_unsaved(dim, pos);
+            }
+            Some(u32::from(n))
+        })
+        .flatten()
+        .unwrap_or(0)
+    }
+}
+
+/// `BrassTunnelItemHandler`: one slot, the stack the tunnel hands out. A distributing tunnel
+/// (`hasDistributionBehaviour`) takes a stack, up to its stack size, while it holds none and
+/// hands out with no synchronized group (`canTakeItems`); otherwise inserts pass to the belt
+/// below (`getBeltCapability`), and extraction always delegates to the belt below.
+struct TunnelItems(At);
+
+impl TunnelItems {
+    fn belt(&self) -> BeltItems {
+        BeltItems(At {
+            pos: [self.0.pos[0], self.0.pos[1] - 1, self.0.pos[2]],
+            ..self.0
+        })
+    }
+
+    fn target(&self, host: &mut dyn ServerHost) -> Option<create_engine::tunnel::HandlerTarget> {
+        let dimension = self.0.level.dimension().id(&*host)?;
+        let lv = super::super::server::ServerLevel::new(host, &dimension)?;
+        let pos = self.0.pos;
+        let target = super::tunnel::handler_target(&lv, pos)?;
+        if target == create_engine::tunnel::HandlerTarget::Distribute
+            && read(&*lv.host, lv.host.block_entity(lv.level, pos), 0).is_some()
+        {
+            return Some(create_engine::tunnel::HandlerTarget::Busy);
+        }
+        Some(target)
+    }
+}
+
+impl ResourceHandler<ItemResource> for TunnelItems {
+    fn size(&self, _host: &mut dyn ServerHost) -> usize {
+        1
+    }
+    fn resource(&self, host: &mut dyn ServerHost, index: usize) -> Option<ItemResource> {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map(|s| ItemResource::of(&s))
+    }
+    fn amount(&self, host: &mut dyn ServerHost, index: usize) -> u32 {
+        read(&*host, self.0.entity(&*host, self.0.pos), index).map_or(0, |s| s.count())
+    }
+    /// `getSlotLimit`: the stack to distribute's limit, else 64.
+    fn capacity(
+        &self,
+        host: &mut dyn ServerHost,
+        index: usize,
+        resource: &ItemResource,
+    ) -> u32 {
+        let resource = Some(resource);
+        match resource {
+            Some(resource) => limit(&*host, resource),
+            None => held_limit(&*host, self.0.entity(&*host, self.0.pos), index),
+        }
+    }
+    fn insert(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        match self.target(host) {
+            Some(create_engine::tunnel::HandlerTarget::BeltBelow) => {
+                self.belt().insert(host, tx, index, resource, amount)
+            }
+            Some(create_engine::tunnel::HandlerTarget::Distribute) if index == 0 => {
+                let Some(e) = self.0.entity(&*host, self.0.pos) else {
+                    return 0;
+                };
+                let room = limit(&*host, resource);
+                put(host, tx, e, 0, resource, amount, room)
+            }
+            _ => 0,
+        }
+    }
+    fn extract(
+        &self,
+        host: &mut dyn ServerHost,
+        tx: &Transaction,
+        index: usize,
+        resource: &ItemResource,
+        amount: u32,
+    ) -> u32 {
+        self.belt().extract(host, tx, index, resource, amount)
+    }
+}

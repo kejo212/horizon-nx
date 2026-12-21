@@ -1,0 +1,1121 @@
+//! The block breakers and the saw: the mechanical drill and saw breaking the block in front
+//! (`BlockBreakingKineticBlockEntity`), the saw facing up cutting what lands on it
+//! (`SawBlockEntity`), and both hurting what walks into them (`entityInside`), with vanilla's
+//! Create's `mechanical_saw` and `mechanical_drill` damage types.
+
+use super::{recipes, stacks};
+use crate::glue::logistics::{insert_into_from, random_angle, upright};
+use crate::glue::server::ServerLevel;
+use crate::glue::world::with_world;
+use create_engine::kinetics::{Axis, Dir};
+use create_engine::processing::{Recipe, Rng};
+use create_engine::saw::{self, Step};
+use create_engine::{Block, belt, drill, sequenced, tree};
+use mod_api::{Compound, HostBlockStates, ItemStack, Tag};
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    /// Entities inside a saw or drill this tick (dimension, block, entity), for the level's tick.
+    static BLADES: RefCell<Vec<(usize, [i32; 3], u32)>> = const { RefCell::new(Vec::new()) };
+    /// Each saw's `recipeIndex` while it holds nothing (an empty saw keeps no other state).
+    static SAW_INDEX: RefCell<HashMap<(usize, [i32; 3]), usize>> = RefCell::new(HashMap::new());
+    /// Each cutting saw's `recipeDuration`, which its clients are told.
+    static SAW_DURATION: RefCell<HashMap<(usize, [i32; 3]), f32>> = RefCell::new(HashMap::new());
+}
+
+/// Forgets what was kept for the world.
+pub fn clear() {
+    BLADES.with_borrow_mut(Vec::clear);
+    SAW_INDEX.with_borrow_mut(HashMap::clear);
+    SAW_DURATION.with_borrow_mut(HashMap::clear);
+}
+
+/// Turning drills and sideways saws (`BlockBreakingKineticBlockEntity.tick`): the block in front
+/// breaks in steps (`isBreakable`: not air, a fluid, unbreakable or `create:non_breakable`; for a
+/// saw also `isSawable`), its cracks showing (`destroyBlockProgress`) and each step tapping with
+/// the block's hit sound, its drops left still near its middle; a saw fells what stood on it
+/// (`TreeCutter`). A drill that has nothing to break looks again at its next lazy tick (every 10
+/// ticks) or when a neighbour changes (`neighbor_changed`); a sideways saw every other tick.
+pub fn tick_drills(lv: &mut ServerLevel<'_>) {
+    let dim = lv.dim;
+    let drills = with_world(|w| w.dims[dim].drilling.clone()).unwrap_or_default();
+    if drills.is_empty() {
+        return;
+    }
+    let lazy = lv.game_time() % 10 == 0;
+    for pos in drills {
+        let Some((block, facing)) = lv.info(pos).and_then(|(b, i)| Some((b, i.facing?))) else {
+            continue;
+        };
+        let saw = block == Block::MechanicalSaw;
+        if saw && facing.axis() == Axis::Y {
+            continue;
+        }
+        let at = super::step(pos, facing, 1);
+        let fluid = lv
+            .level
+            .fluid_state(&*lv.host, at)
+            .is_some_and(|f| f.amount > 0)
+            && lv.replaceable(at);
+        let hardness = if lv.is_air(at)
+            || fluid
+            || lv.block_tagged(at, "create:non_breakable")
+            || (saw && !sawable(lv, at))
+        {
+            None
+        } else {
+            lv.block_state(at)
+                .and_then(|s| lv.host.block_states().destroy_speed(s))
+                .and_then(drill::breakable)
+        };
+        let speed = lv.speed(pos);
+        let Some(step) = with_world(|w| {
+            let d = w.dims[dim].drills.get_mut(&pos)?;
+            // `SawBlockEntity.tick`: `destroyNextTick` whenever it waits.
+            if lazy || saw {
+                d.lazy();
+            }
+            Some(d.tick(speed, hardness))
+        })
+        .flatten() else {
+            continue;
+        };
+        // `playSound(null, worldPosition, getHitSound(), BLOCKS, .25, 1)` on every step, the
+        // breaking one too.
+        if matches!(step, drill::Step::Progress(_) | drill::Step::Broken)
+            && let Some(sound) = lv
+                .block_state(at)
+                .and_then(|s| lv.host.block_states().sound(s))
+        {
+            lv.level.play_sound(
+                &mut *lv.host,
+                &sound.hit,
+                pos.map(|v| f64::from(v) + 0.5),
+                mod_api::SoundSource::Blocks,
+                0.25,
+                1.0,
+            );
+        }
+        let breaker = breaker_id(pos);
+        match step {
+            drill::Step::Wait => {}
+            drill::Step::Progress(stage) => {
+                lv.level
+                    .set_break_progress(&mut *lv.host, breaker, at, stage);
+            }
+            drill::Step::Reset => {
+                lv.level.set_break_progress(&mut *lv.host, breaker, at, -1);
+            }
+            drill::Step::Broken => {
+                lv.level.set_break_progress(&mut *lv.host, breaker, at, -1);
+                let broken = cell(lv, at);
+                // `onBlockBroken`: the drops left still at one spot up to 1/8 off the block's
+                // middle (`offsetRandomly`), picked up after the default 10 ticks.
+                let mut spot = || f64::from((lv.random_float() - 0.5) * 2.0 * 0.125);
+                let drop_at: [f64; 3] = std::array::from_fn(|i| f64::from(at[i]) + 0.5 + spot());
+                for s in destroy_collect(lv, at) {
+                    let _ = lv.level.spawn_item_with_motion(
+                        &mut *lv.host,
+                        drop_at[0],
+                        drop_at[1],
+                        drop_at[2],
+                        s,
+                        [0.0; 3],
+                        10,
+                    );
+                }
+                if saw {
+                    fell(lv, pos, at, broken);
+                }
+            }
+        }
+    }
+}
+
+/// `DrillBlock.neighborChanged`: the drill at `pos` looks at the block in front again on the
+/// tick after next (`destroyNextTick`), whatever it was waiting for.
+pub(super) fn neighbor_changed(dim: usize, pos: [i32; 3]) {
+    with_world(|w| {
+        if let Some(d) = w.dims[dim].drills.get_mut(&pos) {
+            d.destroy_next_tick();
+        }
+    });
+}
+
+/// A machine's stable negative breaker id for its cracks (`NEXT_BREAKER_ID` in Create).
+fn breaker_id(pos: [i32; 3]) -> i32 {
+    let h = (pos[0].wrapping_mul(73_856_093) ^ pos[1].wrapping_mul(19_349_663))
+        ^ pos[2].wrapping_mul(83_492_791);
+    -((h & 0x3fff_ffff) + 1)
+}
+
+/// Breaks the block at `at` with its drops, which come back rather than falling as items.
+fn destroy_collect(lv: &mut ServerLevel<'_>, at: [i32; 3]) -> Vec<ItemStack> {
+    lv.level
+        .destroy_block(&mut *lv.host, at, true, None, true)
+        .ok()
+        .flatten()
+        .unwrap_or_default()
+}
+
+/// `SawBlockEntity.isSawable`: logs, leaves, roots, bamboo, cactus, sugar cane, kelp, chorus
+/// plants and `create:solid_crops` (pumpkins, melons); not saplings.
+fn sawable(lv: &ServerLevel<'_>, at: [i32; 3]) -> bool {
+    if lv.block_tagged(at, "minecraft:saplings") {
+        return false;
+    }
+    let c = cell(lv, at);
+    c.log
+        || c.root
+        || c.vertical
+        || lv.block_tagged(at, "minecraft:leaves")
+        || lv.block_tagged(at, "create:solid_crops")
+        || lv.block_name(at).as_deref() == Some("minecraft:chorus_plant")
+}
+
+/// What `TreeCutter` reads of the block at `p`.
+fn cell(lv: &ServerLevel<'_>, p: [i32; 3]) -> tree::Cell {
+    let name = lv.block_name(p).unwrap_or_default();
+    let leaf = if name == "minecraft:scaffolding" {
+        None
+    } else {
+        lv.property(p, "distance").and_then(|d| d.parse().ok())
+    };
+    tree::Cell {
+        log: lv.block_tagged(p, "minecraft:logs")
+            || lv.block_tagged(p, "create:slimy_logs")
+            || name == "minecraft:mushroom_stem",
+        root: lv.block_tagged(p, "create:roots"),
+        leaf,
+        vertical: matches!(
+            name.as_str(),
+            "minecraft:bamboo"
+                | "minecraft:cactus"
+                | "minecraft:sugar_cane"
+                | "minecraft:kelp_plant"
+                | "minecraft:kelp"
+        ),
+        chorus: matches!(
+            name.as_str(),
+            "minecraft:chorus_plant" | "minecraft:chorus_flower"
+        ),
+        attachment: lv.block_tagged(p, "create:tree_attachments"),
+        non_decaying: match name.as_str() {
+            "minecraft:red_mushroom_block" => 2,
+            "minecraft:brown_mushroom_block"
+            | "minecraft:weeping_vines"
+            | "minecraft:weeping_vines_plant" => 3,
+            _ if lv.block_tagged(p, "minecraft:wart_blocks") => 3,
+            _ => -1,
+        },
+    }
+}
+
+/// `TreeCutter.findTree(..).destroyBlocks(.., dropItemFromCutTree)`: what stood on the block the
+/// saw at `saw` cut at `at` falls, each block's drops flying on from its middle the way the saw
+/// faces, the faster the farther it was.
+fn fell(lv: &mut ServerLevel<'_>, saw: [i32; 3], at: [i32; 3], broken: tree::Cell) {
+    let (min_y, height) = lv.level.height(&*lv.host).unwrap_or((-64, 384));
+    let top = min_y + height;
+    let found = tree::find(at, broken, height, |p| {
+        if p[1] < min_y || p[1] >= top || !lv.is_loaded(p) {
+            return tree::Cell {
+                non_decaying: -1,
+                ..tree::Cell::default()
+            };
+        }
+        cell(lv, p)
+    });
+    let push = [at[0] - saw[0], at[1] - saw[1], at[2] - saw[2]].map(f64::from);
+    for (p, _) in found.blocks() {
+        if lv.is_air(p) {
+            continue;
+        }
+        let distance = (0..3)
+            .map(|i| f64::from(p[i] - at[i]).powi(2))
+            .sum::<f64>()
+            .sqrt();
+        let centre = p.map(|v| f64::from(v) + 0.5);
+        let v = push.map(|c| c * distance / 20.0);
+        for s in destroy_collect(lv, p) {
+            lv.spawn_stack(centre, s, v);
+        }
+    }
+}
+
+/// `SawBlock.updateEntityAfterFallOn` and `SawBlockEntity.insertItem` for an item landing on a
+/// turning saw facing up, while it holds nothing: it takes one (`ProcessingInventory`'s slot
+/// limit without `bulkCutting`, which is off by default); `stack` keeps what is left.
+pub fn saw_take(lv: &mut ServerLevel<'_>, pos: [i32; 3], stack: &mut Option<ItemStack>) {
+    if lv.info(pos).and_then(|(_, i)| i.facing) != Some(Dir::Up) || lv.speed(pos) == 0.0 {
+        return;
+    }
+    let Some(s) = stack.as_ref() else {
+        return;
+    };
+    let (item, progress) = saw_item(&*lv.host, s);
+    if saw_put(lv, pos, &item, progress) {
+        *stack = stack.take().and_then(|s| s.shrink(1));
+    }
+}
+
+/// How the saw keeps a stack, as belts name it (`belt_name`): a sequenced assembly's item by its
+/// id with its progress aside, any other by its id with its components when it has some (a
+/// package's contents among them).
+fn saw_item(
+    host: &dyn mod_api::Host,
+    stack: &ItemStack,
+) -> (String, Option<create_engine::sequenced::Progress>) {
+    crate::glue::logistics::belt_name(host, stack)
+}
+
+/// `count` of the stack the saw names `item` (`saw_item`), its components back.
+fn saw_stack(host: &dyn mod_api::Host, item: &str, count: u32) -> Option<ItemStack> {
+    crate::glue::logistics::items::stack_of(host, item, count)
+}
+
+/// One `item` (a sequenced assembly's `progress` with it) into the saw at `pos` while it holds
+/// nothing (`ProcessingInventory.insertItem` into slot 0), its cut started at once (`start`, the
+/// inventory's callback). Whether it took it.
+pub fn saw_put(
+    lv: &mut ServerLevel<'_>,
+    pos: [i32; 3],
+    item: &str,
+    progress: Option<create_engine::sequenced::Progress>,
+) -> bool {
+    let dim = lv.dim;
+    let mut s = with_world(|w| w.dims[dim].saws.get(&pos).cloned())
+        .flatten()
+        .unwrap_or_default();
+    if !s.slots.is_empty() {
+        return false;
+    }
+    // `recipeIndex` stays with the saw between items.
+    s.index = SAW_INDEX.with_borrow(|m| m.get(&(dim, pos)).copied().unwrap_or(0));
+    s.progress = progress;
+    let up = lv.info(pos).and_then(|(_, i)| i.facing) == Some(Dir::Up);
+    let list = if up {
+        cuts(lv, pos, &s, item)
+    } else {
+        Vec::new()
+    };
+    s.insert(0, item, &list.iter().collect::<Vec<_>>(), up);
+    if up {
+        SAW_DURATION.with_borrow_mut(|m| m.insert((dim, pos), s.remaining));
+    }
+    with_world(|w| {
+        w.dims[dim].saws.insert(pos, s);
+        w.mark_unsaved(dim, pos);
+    });
+    show_saw(lv, pos);
+    true
+}
+
+/// The saw's `ITEMS` handler (`SawBlockEntity.registerCapabilities`: its `ProcessingInventory`
+/// on every side but its bottom): one item into slot 0 while it holds nothing (`saw_put`),
+/// nothing out (`extractItem` gives nothing). The inventory lives in the engine, so an insert
+/// the host's transaction later aborts cannot be taken back, as with a belt segment's handler.
+pub struct SawItems {
+    pub dimension: String,
+    pub dim: usize,
+    pub pos: [i32; 3],
+}
+
+impl SawItems {
+    fn slot(&self, index: usize) -> Option<(String, u8)> {
+        with_world(|w| {
+            let s = w.dims[self.dim].saws.get(&self.pos)?;
+            // Results sit after the input's slot 0 in Create's inventory.
+            let i = if s.applied {
+                index.checked_sub(1)?
+            } else {
+                index
+            };
+            s.slots.get(i).cloned()
+        })
+        .flatten()
+    }
+
+    fn empty(&self) -> bool {
+        with_world(|w| {
+            w.dims[self.dim]
+                .saws
+                .get(&self.pos)
+                .is_none_or(|s| s.slots.is_empty())
+        })
+        .unwrap_or(false)
+    }
+}
+
+impl mod_api::ResourceHandler<mod_api::ItemResource> for SawItems {
+    fn size(&self, _host: &mut dyn mod_api::ServerHost) -> usize {
+        32
+    }
+    fn resource(
+        &self,
+        host: &mut dyn mod_api::ServerHost,
+        index: usize,
+    ) -> Option<mod_api::ItemResource> {
+        let (item, n) = self.slot(index)?;
+        saw_stack(&*host, &item, u32::from(n)).map(|s| mod_api::ItemResource::of(&s))
+    }
+    fn amount(&self, _host: &mut dyn mod_api::ServerHost, index: usize) -> u32 {
+        self.slot(index).map_or(0, |(_, n)| u32::from(n))
+    }
+    /// `withSlotLimit(!bulkCutting)`: one item a slot.
+    fn capacity(
+        &self,
+        _host: &mut dyn mod_api::ServerHost,
+        _index: usize,
+        _resource: &mod_api::ItemResource,
+    ) -> u32 {
+        1
+    }
+    fn is_valid(
+        &self,
+        _host: &mut dyn mod_api::ServerHost,
+        index: usize,
+        _resource: &mod_api::ItemResource,
+    ) -> bool {
+        index == 0 && self.empty()
+    }
+    fn insert(
+        &self,
+        host: &mut dyn mod_api::ServerHost,
+        _tx: &mod_api::Transaction,
+        index: usize,
+        resource: &mod_api::ItemResource,
+        amount: u32,
+    ) -> u32 {
+        let stack = resource.as_stack();
+        if index != 0 || amount == 0 {
+            return 0;
+        }
+        let (item, progress) = saw_item(&*host, stack);
+        let Some(mut lv) = ServerLevel::new(host, &self.dimension) else {
+            return 0;
+        };
+        u32::from(saw_put(&mut lv, self.pos, &item, progress))
+    }
+    fn extract(
+        &self,
+        _host: &mut dyn mod_api::ServerHost,
+        _tx: &mod_api::Transaction,
+        _index: usize,
+        _resource: &mod_api::ItemResource,
+        _amount: u32,
+    ) -> u32 {
+        0
+    }
+}
+
+/// The saw at `pos` holding items, at its turn in logistics' transport walk.
+pub fn saw_turn(lv: &mut ServerLevel<'_>, pos: [i32; 3]) {
+    if !recipes::ready() {
+        return;
+    }
+    if tick_saw(lv, pos).is_some_and(|s| s != Step::Wait) {
+        let dim = lv.dim;
+        with_world(|w| w.mark_unsaved(dim, pos));
+        show_saw(lv, pos);
+    }
+}
+
+/// One saw's `tick` (what it did; None when it is gone).
+fn tick_saw(lv: &mut ServerLevel<'_>, pos: [i32; 3]) -> Option<Step> {
+    let dim = lv.dim;
+    {
+        let (along_first, facing) = lv.info(pos).map(|(_, i)| (i.along_first, i.facing))?;
+        // `canProcess`: a saw not facing up keeps what it was given.
+        if facing != Some(Dir::Up) {
+            return Some(Step::Wait);
+        }
+        let speed = lv.speed(pos);
+        let mut saw = with_world(|w| w.dims[dim].saws.get(&pos).cloned()).flatten()?;
+        let item = saw.slots.first().map(|s| s.0.clone()).unwrap_or_default();
+        // `remainingTime` after this tick's cut, while the input still lies in slot 0: a crumb
+        // of it flies off the blade (`spawnParticles`).
+        let cutting = (speed != 0.0 && !saw.applied && saw.remaining != -1.0)
+            .then(|| saw.remaining - (speed.abs() / 24.0).clamp(1.0, 128.0))
+            .filter(|r| *r > 0.0);
+        let step = saw.tick(speed);
+        if let Some(remaining) = cutting.filter(|_| matches!(step, Step::Wait | Step::Apply)) {
+            let duration = SAW_DURATION.with_borrow(|m| m.get(&(dim, pos)).copied().unwrap_or(0.0));
+            cutting_particle(lv, pos, &item, remaining, duration, along_first, speed);
+        }
+        match step {
+            Step::Wait => {}
+            Step::Start => {
+                let list = cuts(lv, pos, &saw, &item);
+                saw.start(&list.iter().collect::<Vec<_>>());
+            }
+            // `applyRecipe`: a package is opened, ahead of any recipe (and earns nothing).
+            Step::Apply if create_engine::package::is_package(create_engine::arm::item_id(&item)) => {
+                let host = &*lv.host;
+                let contents: Vec<(String, u8)> = saw_stack(host, &item, 1)
+                    .map(|p| crate::glue::packages::body::contents(host, &p))
+                    .unwrap_or_default()
+                    .into_iter()
+                    .flatten()
+                    .map(|s| {
+                        let n = s.count().min(255) as u8;
+                        (crate::glue::logistics::items::key_of(host, &s), n)
+                    })
+                    .collect();
+                let max = |i: &str| stacks::limit(host, create_engine::arm::item_id(i));
+                saw.unpack(&contents, max);
+                cut_effects(lv, pos, &item);
+            }
+            Step::Apply => {
+                let mut rng = Rng::new(lv.seed_at(pos));
+                let filter = super::filtering::filter_at(dim, pos);
+                let host = &*lv.host;
+                // Recipes take the item, whatever its components (`Ingredient.test`).
+                let id = create_engine::arm::item_id(&item);
+                let applied = recipes::with(|r| {
+                    if let Some((a, _)) = sequenced::step_for(
+                        &r.sequenced,
+                        id,
+                        saw.progress.as_ref(),
+                        "create:cutting",
+                    ) {
+                        saw.apply_assembly(a, &mut rng);
+                        return true;
+                    }
+                    let list: Vec<&Recipe> = r
+                        .cutting
+                        .matching(id)
+                        .into_iter()
+                        .map(|i| r.cutting.get(i))
+                        .filter(|x| passes(host, filter.as_ref(), x))
+                        .collect();
+                    // `applyRecipe`: an index past the list (the filter changed) starts over.
+                    if saw.index >= list.len() {
+                        saw.index = 0;
+                    }
+                    let recipe = list.get(saw.index).copied();
+                    // The input's crafting remainder comes out with each roll.
+                    let left = stacks::remainder(host, id);
+                    saw.apply(
+                        recipe,
+                        |i: &str| stacks::limit(host, i),
+                        &mut rng,
+                        left.as_deref(),
+                    );
+                    !list.is_empty()
+                });
+                if applied == Some(true) {
+                    crate::glue::advancements::award_placer(lv, pos, "saw_processing");
+                }
+                // `playEvent`: the cut's sound and burst of the input, recipe or not.
+                cut_effects(lv, pos, &item);
+            }
+            Step::Out => {
+                let m = saw::movement(along_first, speed);
+                // `tryExportingToBeltFunnel`: a pulling belt funnel on top facing against the
+                // items' way takes them first, a slot a tick; one that takes none of a slot
+                // holds the saw.
+                let moving = Dir::ALL.into_iter().find(|d| d.offset() == m);
+                if let Some(moving) = moving {
+                    for i in 0..saw.slots.len() {
+                        let (item, count) = saw.slots[i].clone();
+                        let Some(stack) = saw_stack(&*lv.host, &item, u32::from(count)) else {
+                            continue;
+                        };
+                        let Some(left) =
+                            crate::glue::logistics::export_up(lv, pos, moving.opposite(), &stack)
+                        else {
+                            break;
+                        };
+                        if left == u32::from(count) {
+                            return Some(Step::Wait);
+                        }
+                        if left == 0 {
+                            saw.slots.remove(i);
+                        } else {
+                            saw.slots[i].1 = left.min(255) as u8;
+                        }
+                        if saw.slots.is_empty() {
+                            saw.clear();
+                            SAW_INDEX.with_borrow_mut(|m| m.insert((dim, pos), saw.index));
+                        }
+                        with_world(|w| {
+                            if saw.slots.is_empty() {
+                                w.dims[dim].saws.remove(&pos);
+                            } else {
+                                w.dims[dim].saws.insert(pos, saw);
+                            }
+                        });
+                        return Some(Step::Out);
+                    }
+                }
+                // A belt, depot or machine it turns toward takes the results
+                // (`DirectBeltInputBehaviour` from that side); what it doesn't take, or all of
+                // them while it takes nothing from that side, waits in the saw.
+                let next = [pos[0] + m[0], pos[1], pos[2] + m[2]];
+                let facing = Dir::ALL.into_iter().find(|d| d.offset() == m);
+                let facing = facing.filter(|_| crate::glue::logistics::direct_input_at(lv, next));
+                if let Some(facing) = facing {
+                    if !crate::glue::logistics::direct_input_accepts(lv, next, facing) {
+                        return Some(Step::Wait);
+                    }
+                    let progress = saw.progress.clone();
+                    let transitional = progress
+                        .as_ref()
+                        .and_then(super::transitional_of)
+                        .map(|t| t.0);
+                    let mut left = Vec::new();
+                    for (item, count) in std::mem::take(&mut saw.slots) {
+                        let up = upright(&*lv.host, create_engine::arm::item_id(&item));
+                        let mut one = belt::Item::new(&item, count, random_angle(lv, pos), up);
+                        if transitional.as_deref() == Some(item.as_str()) {
+                            one.progress = progress.clone();
+                        }
+                        let n = insert_into_from(lv, next, facing, &one, false).unwrap_or(count);
+                        if n > 0 {
+                            left.push((item, n));
+                        }
+                    }
+                    if left.is_empty() {
+                        saw.clear();
+                        SAW_INDEX.with_borrow_mut(|m| m.insert((dim, pos), saw.index));
+                    } else {
+                        saw.slots = left;
+                    }
+                    with_world(|w| {
+                        if saw.slots.is_empty() {
+                            w.dims[dim].saws.remove(&pos);
+                        } else {
+                            w.dims[dim].saws.insert(pos, saw);
+                        }
+                    });
+                    return Some(Step::Out);
+                }
+                let at = [
+                    f64::from(pos[0]) + 0.5 + f64::from(m[0]) * 0.5,
+                    f64::from(pos[1]) + 1.0,
+                    f64::from(pos[2]) + 0.5 + f64::from(m[2]) * 0.5,
+                ];
+                let v = [f64::from(m[0]) * 0.0625, 0.125, f64::from(m[2]) * 0.0625];
+                let transitional = saw.progress.as_ref().and_then(super::transitional_of);
+                for (item, count) in &saw.slots {
+                    let Some(mut stack) = saw_stack(&*lv.host, item, u32::from(*count)) else {
+                        continue;
+                    };
+                    // A transitional item keeps its progress.
+                    if let Some((t, p, fraction)) = &transitional
+                        && t == item
+                    {
+                        stacks::set_sequenced_progress(&mut stack, &p.id, p.step, *fraction);
+                    }
+                    lv.spawn_stack(at, stack, v);
+                }
+                saw.clear();
+            }
+        }
+        if saw.slots.is_empty() {
+            SAW_INDEX.with_borrow_mut(|m| m.insert((dim, pos), saw.index));
+        }
+        if step == Step::Start {
+            // `recipeDuration`: what it starts with.
+            SAW_DURATION.with_borrow_mut(|m| m.insert((dim, pos), saw.remaining));
+        }
+        with_world(|w| {
+            if saw.slots.is_empty() {
+                w.dims[dim].saws.remove(&pos);
+            } else {
+                w.dims[dim].saws.insert(pos, saw);
+            }
+        });
+        Some(step)
+    }
+}
+
+/// The particle of `item` the saw throws (`spawnParticles`, `spawnEventParticles`): a block
+/// item's block, else the item; and how fast it flies (1 for a block, 1/8 for an item).
+fn saw_particle(
+    lv: &ServerLevel<'_>,
+    item: &str,
+) -> Option<(mod_api::ParticleOptions, Option<mod_api::BlockState>, f64)> {
+    let key = stacks::key(&*lv.host, create_engine::arm::item_id(item))?;
+    if let Some(state) = lv
+        .host
+        .item_block(key)
+        .and_then(|b| lv.host.block_state_default(b))
+    {
+        let block = super::air::KEYS.get()?.block;
+        return Some((mod_api::ParticleOptions::simple(block), Some(state), 1.0));
+    }
+    let particle = *super::deployer::ITEM_PARTICLE.get()?;
+    let stack = saw_stack(&*lv.host, item, 1)?;
+    Some((
+        mod_api::ParticleOptions::item_stack(particle, stack),
+        None,
+        0.125,
+    ))
+}
+
+/// `SawBlockEntity.spawnParticles` (Create's client, sent from here): one crumb of the input
+/// `item` a tick while it is cut, from where it lies on the blade (`remaining` of `duration`
+/// along the way it moves), flying against that way and up.
+fn cutting_particle(
+    lv: &mut ServerLevel<'_>,
+    pos: [i32; 3],
+    item: &str,
+    remaining: f32,
+    duration: f32,
+    along_first: bool,
+    speed: f32,
+) {
+    let Some((options, state, fly)) = saw_particle(lv, item) else {
+        return;
+    };
+    let m = saw::movement(along_first, speed).map(f64::from);
+    let offset = if duration != 0.0 {
+        f64::from(remaining / duration) / 2.0
+    } else {
+        0.0
+    };
+    let at = [
+        f64::from(pos[0]) + 0.5 - m[0] * offset,
+        f64::from(pos[1]) + 0.5 + 0.45,
+        f64::from(pos[2]) + 0.5 - m[2] * offset,
+    ];
+    let up = f64::from(lv.random_float());
+    let v = [-m[0] * fly, up * fly, -m[2] * fly];
+    let _ = lv
+        .level
+        .send_particles(&mut *lv.host, &options, state, at, v, 1.0, 0);
+}
+
+/// The cut (`tickAudio` with `playEvent`, on Create's client): `SAW_ACTIVATE_WOOD` for a block
+/// item with the wood sound type (Create's compound of the boat paddle landing at .75 and 1.5),
+/// else `SAW_ACTIVATE_STONE` (the stonecutter's take at .125 and 1.25), both at volume 3; and
+/// ten crumbs of the input bursting up from the blade (`spawnEventParticles`).
+fn cut_effects(lv: &mut ServerLevel<'_>, pos: [i32; 3], item: &str) {
+    let block_state = stacks::key(&*lv.host, create_engine::arm::item_id(item))
+        .and_then(|k| lv.host.item_block(k))
+        .and_then(|b| lv.host.block_state_default(b));
+    let wood = block_state
+        .and_then(|s| lv.host.block_states().sound(s))
+        .is_some_and(|s| &*s.break_sound == "minecraft:block.wood.break");
+    let (sound, volume, pitch) = if wood {
+        ("minecraft:entity.boat.paddle_land", 0.75, 1.5)
+    } else {
+        ("minecraft:ui.stonecutter.take_result", 0.125, 1.25)
+    };
+    lv.level.play_sound(
+        &mut *lv.host,
+        sound,
+        pos.map(|v| f64::from(v) + 0.5),
+        mod_api::SoundSource::Blocks,
+        volume * 3.0,
+        pitch,
+    );
+    let Some((options, state, _)) = saw_particle(lv, item) else {
+        return;
+    };
+    let at = [
+        f64::from(pos[0]) + 0.5,
+        f64::from(pos[1]) + 0.5 + 5.0 / 16.0,
+        f64::from(pos[2]) + 0.5,
+    ];
+    for _ in 0..10 {
+        // `offsetRandomly(new Vec3(0, .25, 0), r, .125)`, sent as `(m.x, m.y, m.y)`.
+        let mut r = || f64::from((lv.random_float() - 0.5) * 2.0 * 0.125);
+        let m = [r(), 0.25 + r(), r()];
+        let v = [m[0], m[1], m[1]];
+        let _ = lv
+            .level
+            .send_particles(&mut *lv.host, &options, state, at, v, 1.0, 0);
+    }
+}
+
+/// `SawBlock.useItemOn` with an empty hand on a saw facing up: what it holds goes to the
+/// player (`placeItemBackInInventory`) and it is emptied. True when the click was the saw's.
+pub fn use_saw(
+    lv: &mut ServerLevel<'_>,
+    pos: [i32; 3],
+    player: mod_api::PlayerRef,
+    stack: Option<&ItemStack>,
+) -> bool {
+    if stack.is_some() || lv.info(pos).and_then(|(_, i)| i.facing) != Some(Dir::Up) {
+        return false;
+    }
+    let dim = lv.dim;
+    let Some(saw) = with_world(|w| w.dims[dim].saws.remove(&pos)).flatten() else {
+        return true;
+    };
+    SAW_INDEX.with_borrow_mut(|m| m.insert((dim, pos), saw.index));
+    // The stack in assembly keeps its progress: the input before its cut, the transitional
+    // item after.
+    let transitional = saw.progress.as_ref().and_then(super::transitional_of);
+    for (i, (item, count)) in saw.slots.iter().enumerate() {
+        let Some(mut s) = saw_stack(&*lv.host, item, u32::from(*count)) else {
+            continue;
+        };
+        let carries = match &transitional {
+            Some((t, _, _)) if saw.applied => t == item,
+            _ => i == 0 && !saw.applied,
+        };
+        if let Some(p) = saw.progress.as_ref().filter(|_| carries) {
+            let fraction = transitional.as_ref().map_or(0.0, |t| t.2);
+            stacks::set_sequenced_progress(&mut s, &p.id, p.step, fraction);
+        }
+        lv.give(player, s);
+    }
+    with_world(|w| w.mark_unsaved(dim, pos));
+    show_saw(lv, pos);
+    true
+}
+
+/// `getRecipes` for `item` in the saw at `pos`: a sequenced assembly's cutting step alone, when
+/// the item is at one, for its processing time; else its cutting recipes whose first result
+/// passes the saw's filter (`outputMatchesFilter`). None for a package, whose start is then
+/// the 10 ticks of an item no recipe takes.
+fn cuts(lv: &ServerLevel<'_>, pos: [i32; 3], saw: &saw::Saw, item: &str) -> Vec<Recipe> {
+    let filter = super::filtering::filter_at(lv.dim, pos);
+    let host = &*lv.host;
+    // Recipes take the item, whatever its components (`Ingredient.test`).
+    let item = create_engine::arm::item_id(item);
+    recipes::with(|r| {
+        if let Some((_, step)) =
+            sequenced::step_for(&r.sequenced, item, saw.progress.as_ref(), "create:cutting")
+        {
+            return vec![Recipe {
+                id: String::new(),
+                ingredients: Vec::new(),
+                results: Vec::new(),
+                time: step.time,
+            }];
+        }
+        r.cutting
+            .matching(item)
+            .into_iter()
+            .map(|i| r.cutting.get(i))
+            .filter(|x| passes(host, filter.as_ref(), x))
+            .cloned()
+            .collect()
+    })
+    .unwrap_or_default()
+}
+
+/// `RecipeConditions.outputMatchesFilter`: the saw's filter on a recipe's first result.
+fn passes(host: &dyn mod_api::Host, f: Option<&create_engine::filter::Filter>, r: &Recipe) -> bool {
+    super::filtering::result_passes(host, f, r.results.first().map(|o| o.item.as_str()), None)
+}
+
+/// The key of an upward saw's block entity data its clients draw its items from
+/// (`SawRenderer.renderItems`): `Items` (`id`, `count`), `R` its remaining time and `D` its
+/// duration when told, `A` whether it has cut them, `S` the game time it was told at.
+pub const SAW_KEY: &str = "SawItems";
+
+/// Tells the clients of the saw at `pos` what it holds and how far it is (`sendData`).
+fn show_saw(lv: &mut ServerLevel<'_>, pos: [i32; 3]) {
+    let dim = lv.dim;
+    let saw = with_world(|w| w.dims[dim].saws.get(&pos).cloned()).flatten();
+    let value = saw.filter(|s| !s.slots.is_empty()).map(|s| {
+        let duration = if s.applied {
+            20.0
+        } else if s.remaining < 0.0 {
+            0.0
+        } else {
+            SAW_DURATION.with_borrow(|m| m.get(&(dim, pos)).copied().unwrap_or(0.0))
+        };
+        // A stack with components goes whole (drawn with them), a package's long name as its id.
+        let items = s
+            .slots
+            .iter()
+            .map(|(id, n)| {
+                let shown = create_engine::arm::shown_name(id);
+                Tag::Compound(Compound::from([
+                    ("id".into(), Tag::String(shown.into())),
+                    ("count".into(), Tag::Int(i32::from(*n))),
+                ]))
+            })
+            .collect();
+        Tag::Compound(Compound::from([
+            ("Items".into(), Tag::List(items)),
+            ("R".into(), Tag::Float(s.remaining.to_bits())),
+            ("D".into(), Tag::Float(duration.to_bits())),
+            ("A".into(), Tag::Byte(i8::from(s.applied))),
+            ("S".into(), Tag::Long(lv.game_time())),
+        ]))
+    });
+    // An empty saw's is taken away (its clients see it absent: `kinetics::synced`).
+    super::basin::set_shown(lv, pos, &[(SAW_KEY, value)]);
+}
+
+/// `SawBlockEntity.write`'s keys: its `ProcessingInventory` and `recipeIndex`.
+pub(super) const INVENTORY: &str = "Inventory";
+pub(super) const RECIPE_INDEX: &str = "RecipeIndex";
+
+/// `ProcessingInventory.serializeNBT` of `s`: its stacks by slot (the input in 0, the results
+/// from 1 once cut), the time left and its duration, and whether it has cut them.
+fn inventory_tag(s: &saw::Saw, duration: f32) -> Compound {
+    let first = usize::from(s.applied);
+    let transitional = s.progress.as_ref().and_then(super::transitional_of);
+    let items = s
+        .slots
+        .iter()
+        .enumerate()
+        .map(|(i, (id, n))| {
+            let mut c = Compound::from([
+                ("Slot".into(), Tag::Int((first + i) as i32)),
+                ("id".into(), Tag::String(id.as_str().into())),
+                ("count".into(), Tag::Int(i32::from(*n))),
+            ]);
+            // The stack in assembly carries its progress: the input before its step, the
+            // transitional item after.
+            let carries = match &transitional {
+                Some((t, _, _)) if s.applied => t == id,
+                _ => i == 0 && !s.applied,
+            };
+            if let Some(p) = s.progress.as_ref().filter(|_| carries) {
+                let fraction = transitional.as_ref().map_or(0.0, |t| t.2);
+                let components = stacks::sequenced_components(&p.id, p.step, fraction);
+                c.insert("components".into(), Tag::Compound(components));
+            }
+            Tag::Compound(c)
+        })
+        .collect();
+    Compound::from([
+        ("Items".into(), Tag::List(items)),
+        ("Size".into(), Tag::Int(32)),
+        ("ProcessingTime".into(), Tag::Float(s.remaining.to_bits())),
+        ("RecipeTime".into(), Tag::Float(duration.to_bits())),
+        ("AppliedRecipe".into(), Tag::Byte(i8::from(s.applied))),
+    ])
+}
+
+/// `SawBlockEntity.write` of the saws of column `chunk` holding items or keeping a recipe
+/// index: `Inventory` and `RecipeIndex`.
+pub(super) fn save_saws(dim: usize, chunk: [i32; 2], out: &mut crate::glue::entity_data::Entities) {
+    let mine = |p: &[i32; 3]| [p[0] >> 4, p[2] >> 4] == chunk;
+    let saws: Vec<([i32; 3], saw::Saw)> = with_world(|w| {
+        w.dims[dim]
+            .saws
+            .iter()
+            .filter(|(p, _)| mine(p))
+            .map(|(p, s)| (*p, s.clone()))
+            .collect()
+    })
+    .unwrap_or_default();
+    SAW_INDEX.with_borrow(|m| {
+        for ((d, p), i) in m {
+            if *d == dim && mine(p) && *i != 0 {
+                out.entry(*p)
+                    .or_default()
+                    .insert(RECIPE_INDEX.into(), Tag::Int(*i as i32));
+            }
+        }
+    });
+    for (p, s) in saws {
+        let duration = recipe_duration(dim, p, &s);
+        let e = out.entry(p).or_default();
+        e.insert(INVENTORY.into(), Tag::Compound(inventory_tag(&s, duration)));
+        e.insert(RECIPE_INDEX.into(), Tag::Int(s.index as i32));
+    }
+}
+
+/// The saw's `recipeDuration`: 20 once cut, nothing while it waits to start.
+fn recipe_duration(dim: usize, pos: [i32; 3], s: &saw::Saw) -> f32 {
+    if s.applied {
+        20.0
+    } else if s.remaining < 0.0 {
+        0.0
+    } else {
+        SAW_DURATION.with_borrow(|m| m.get(&(dim, pos)).copied().unwrap_or(0.0))
+    }
+}
+
+/// The saw at `pos`'s time left (`remainingTime`), which counts down without a change of its
+/// own, over its record's `Inventory`.
+pub(super) fn live_saw(dim: usize, pos: [i32; 3], fields: &mut Compound) {
+    let remaining = with_world(|w| w.dims[dim].saws.get(&pos).map(|s| s.remaining)).flatten();
+    if let Some(r) = remaining {
+        crate::glue::entity_data::patch(
+            fields,
+            INVENTORY,
+            "ProcessingTime",
+            Tag::Float(r.to_bits()),
+        );
+    }
+}
+
+/// `SawBlockEntity.read` of saved fields `tag`: the saw, when it holds stacks, its
+/// `recipeIndex` and its `recipeDuration`.
+fn saw_of(tag: &Compound) -> (Option<saw::Saw>, usize, f32) {
+    let index = match tag.get(&RECIPE_INDEX.into()) {
+        Some(Tag::Int(i)) => (*i).max(0) as usize,
+        _ => 0,
+    };
+    let Some(Tag::Compound(inventory)) = tag.get(&INVENTORY.into()) else {
+        return (None, index, 0.0);
+    };
+    let float = |k: &str| match inventory.get(&k.into()) {
+        Some(Tag::Float(b)) => f32::from_bits(*b),
+        _ => 0.0,
+    };
+    let mut items: Vec<(i32, String, u8, Option<sequenced::Progress>)> =
+        match inventory.get(&"Items".into()) {
+            Some(Tag::List(l)) => l
+                .iter()
+                .filter_map(|t| {
+                    let Tag::Compound(c) = t else { return None };
+                    let (Some(Tag::String(id)), Some(Tag::Int(n))) =
+                        (c.get(&"id".into()), c.get(&"count".into()))
+                    else {
+                        return None;
+                    };
+                    let slot = match c.get(&"Slot".into()) {
+                        Some(Tag::Int(s)) => *s,
+                        _ => 0,
+                    };
+                    let progress = match c.get(&"components".into()) {
+                        Some(Tag::Compound(c)) => stacks::sequenced_of_components(c),
+                        _ => None,
+                    };
+                    let n = (*n).clamp(1, 255) as u8;
+                    Some((slot, id.to_string_lossy(), n, progress))
+                })
+                .collect(),
+            _ => Vec::new(),
+        };
+    items.sort_by_key(|i| i.0);
+    let duration = float("RecipeTime");
+    if items.is_empty() {
+        return (None, index, duration);
+    }
+    let progress = items.iter().find_map(|i| i.3.clone());
+    let s = saw::Saw {
+        slots: items.into_iter().map(|(_, id, n, _)| (id, n)).collect(),
+        remaining: float("ProcessingTime"),
+        applied: matches!(inventory.get(&"AppliedRecipe".into()), Some(Tag::Byte(b)) if *b != 0),
+        index,
+        progress,
+    };
+    (Some(s), index, duration)
+}
+
+/// `SawBlockEntity.read`: the saw's stacks, times and recipe index from its saved fields.
+pub(super) fn load_saw(dim: usize, pos: [i32; 3], tag: &Compound) {
+    let (s, index, duration) = saw_of(tag);
+    SAW_INDEX.with_borrow_mut(|m| m.insert((dim, pos), index));
+    SAW_DURATION.with_borrow_mut(|m| m.insert((dim, pos), duration));
+    with_world(|w| {
+        let saws = &mut w.dims[dim].saws;
+        match s {
+            Some(s) => saws.insert(pos, s),
+            None => saws.remove(&pos),
+        }
+    });
+}
+
+/// The saw and the drill as blocks: what walks into their blades.
+pub struct Blades;
+
+#[mod_api::horizon_part]
+impl mod_api::BlockPart for Blades {
+    /// `SawBlock.entityInside` and `DrillBlock.entityInside`: the entity (not an item), for the
+    /// level's tick (its box can't be read inside its move).
+    fn entity_inside(
+        &self,
+        _level: &mut dyn mod_api::LevelRandomHost,
+        event: &mut mod_api::EntityInsideEvent<'_>,
+    ) {
+        if event.kind == "minecraft:item" {
+            return;
+        }
+        let Some(dim) = crate::glue::world::level_index(event.dimension) else {
+            return;
+        };
+        let pos = [event.pos.x, event.pos.y, event.pos.z];
+        BLADES.with_borrow_mut(|b| b.push((dim, pos, event.entity as u32)));
+    }
+}
+
+/// The entities that walked into a turning saw or drill this tick: hurt by its speed
+/// (`DrillBlock.getDamage`) when their box meets the block shrunk by 0.1, with Create's
+/// `mechanical_saw` or `mechanical_drill` damage type.
+pub fn hurt_inside(lv: &mut ServerLevel<'_>) {
+    let dim = lv.dim;
+    let inside: Vec<_> = BLADES.with_borrow_mut(|b| {
+        let (here, rest): (Vec<_>, Vec<_>) = b.drain(..).partition(|(d, _, _)| *d == dim);
+        *b = rest;
+        here
+    });
+    for (_, pos, id) in inside {
+        let damage_type = match lv.info(pos).map(|(b, _)| b) {
+            Some(Block::MechanicalSaw) => "create:mechanical_saw",
+            Some(Block::MechanicalDrill) => "create:mechanical_drill",
+            _ => continue,
+        };
+        let speed = lv.speed(pos);
+        if speed == 0.0 {
+            continue;
+        }
+        let Some(entity) = lv.host.entity(id) else {
+            continue;
+        };
+        let Some([min, max]) = entity.bounding_box(&*lv.host) else {
+            continue;
+        };
+        if drill::inside(pos, min, max) {
+            let _ = entity.hurt(&mut *lv.host, damage_type, drill::damage(speed), None, None);
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `SawBlockEntity.write` then `read`: a saw part way through cutting, and one that has cut
+    /// its input into results (slots from 1), come back as they were.
+    #[test]
+    fn a_saved_saw_reads_back_as_it_was() {
+        let cutting = saw::Saw {
+            slots: vec![("minecraft:oak_log".into(), 1)],
+            remaining: 37.0,
+            applied: false,
+            index: 2,
+            progress: Some(sequenced::Progress {
+                id: "create:precision_mechanism".into(),
+                step: 3,
+            }),
+        };
+        let cut = saw::Saw {
+            slots: vec![
+                ("minecraft:oak_planks".into(), 6),
+                ("minecraft:stick".into(), 2),
+            ],
+            remaining: 12.0,
+            applied: true,
+            index: 1,
+            progress: None,
+        };
+        for (s, duration) in [(cutting, 50.0), (cut, 20.0)] {
+            let tag = Compound::from([
+                (INVENTORY.into(), Tag::Compound(inventory_tag(&s, duration))),
+                (RECIPE_INDEX.into(), Tag::Int(s.index as i32)),
+            ]);
+            let first = match tag.get(&INVENTORY.into()) {
+                Some(Tag::Compound(c)) => match c.get(&"Items".into()) {
+                    Some(Tag::List(l)) => match l.first() {
+                        Some(Tag::Compound(i)) => i.get(&"Slot".into()).cloned(),
+                        _ => None,
+                    },
+                    _ => None,
+                },
+                _ => None,
+            };
+            assert_eq!(first, Some(Tag::Int(i32::from(s.applied))));
+            assert_eq!(saw_of(&tag), (Some(s.clone()), s.index, duration));
+        }
+        // An empty saw keeps only its recipe index.
+        let index = Compound::from([(RECIPE_INDEX.into(), Tag::Int(4))]);
+        assert_eq!(saw_of(&index), (None, 4, 0.0));
+    }
+}

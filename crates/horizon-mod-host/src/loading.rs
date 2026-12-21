@@ -28,16 +28,13 @@ pub fn main_with(
         eprintln!("Horizon: {error}");
         std::process::exit(1);
     }
-    #[cfg(not(target_os = "horizon"))]
-    let exe = std::env::current_exe();
-    #[cfg(not(target_os = "horizon"))]
+    let exe = executable_path();
     let native: Result<_, Box<dyn std::error::Error + Send + Sync>> = exe
         .as_ref()
-        .map_err(|e| e.to_string().into())
+        .map_err(|e| e.clone().into())
         .and_then(|exe| {
             horizon_mod_package::runtime::Runtime::load(exe, built).map_err(Into::into)
         });
-    #[cfg(not(target_os = "horizon"))]
     let native = match native {
         Ok(native) => native,
         Err(error) => {
@@ -45,9 +42,6 @@ pub fn main_with(
             std::process::exit(1);
         }
     };
-    // The NRO contains no native code mods, and libnx cannot resolve current_exe().
-    #[cfg(target_os = "horizon")]
-    let native = horizon_mod_package::runtime::Runtime::default();
     mod_render::render::install();
     horizon_client::entry::start(
         native,
@@ -175,6 +169,39 @@ pub fn main_with(
         code_runtime(),
         startup,
     );
+}
+
+/// The path whose folder holds `horizon-native-mods/` (and the NRO). Off Horizon that is
+/// `std::env::current_exe()`; on Horizon Rust has no `current_exe`, so it is `argv[0]`'s folder,
+/// which the homebrew loader passes to the NRO.
+fn executable_path() -> Result<std::path::PathBuf, String> {
+    #[cfg(target_os = "horizon")]
+    {
+        // Eden passes no argv[0]; try the working directory and the standard install folder
+        // too, preferring whichever holds the native mod packages.
+        let mut candidates = Vec::new();
+        if let Some(dir) = horizon_nx::nro_dir() {
+            candidates.push(dir);
+        }
+        if let Ok(dir) = std::env::current_dir() {
+            candidates.push(dir);
+        }
+        candidates.push(std::path::PathBuf::from("sdmc:/switch/horizon"));
+        for dir in &candidates {
+            if dir.join("horizon-native-mods").is_dir() {
+                return Ok(dir.join("horizon.nro"));
+            }
+        }
+        candidates
+            .into_iter()
+            .next()
+            .map(|dir| dir.join("horizon.nro"))
+            .ok_or_else(|| "the NRO's folder is unknown (argv[0] missing)".to_owned())
+    }
+    #[cfg(not(target_os = "horizon"))]
+    {
+        std::env::current_exe().map_err(|e| e.to_string())
+    }
 }
 
 /// The Switch's stand-in for the wasm runtime's load result: no manifests.

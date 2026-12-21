@@ -972,6 +972,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "create-engine"
+version = "0.1.0"
+
+[[package]]
 name = "crossbeam-deque"
 version = "0.8.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2087,6 +2091,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "horizon-create"
+version = "6.0.11"
+dependencies = [
+ "create-engine",
+ "horizon-mod-api",
+]
+
+[[package]]
 name = "horizon-discord"
 version = "0.1.0"
 dependencies = [
@@ -2136,6 +2148,7 @@ version = "0.1.0"
 dependencies = [
  "horizon-client",
  "horizon-core",
+ "horizon-create",
  "horizon-guest-stack",
  "horizon-mod-host",
  "horizon-mod-package",
@@ -2350,6 +2363,7 @@ dependencies = [
  "horizon-mod-points",
  "horizon-mod-render",
  "horizon-mod-wasm",
+ "horizon-nx",
  "libloading",
  "log",
  "serde",
