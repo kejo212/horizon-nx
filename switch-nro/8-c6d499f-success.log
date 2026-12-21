@@ -1,0 +1,3549 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Containerfile
+#1 transferring dockerfile: 1.57kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/devkitpro/devkita64:latest
+#2 ...
+
+#3 [auth] devkitpro/devkita64:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/devkitpro/devkita64:latest
+#2 DONE 1.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [1/4] FROM docker.io/devkitpro/devkita64:latest@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
+#5 resolve docker.io/devkitpro/devkita64:latest@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282 done
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 25.17MB / 382.98MB 0.2s
+#5 sha256:ea5d3216df1fb580c54c016ee13ff58eb965c0a0b0ef08afd8dfd5a1c03e95a8 5.24MB / 28.38MB 0.2s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 60.82MB / 382.98MB 0.3s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 0B / 265.08MB 0.2s
+#5 sha256:59e22667830bf04fb35e15ed9c70023e9d121719bb87f0db7f3159ee7c7e0b8d 0B / 28.23MB 0.2s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 104.86MB / 382.98MB 0.5s
+#5 sha256:ea5d3216df1fb580c54c016ee13ff58eb965c0a0b0ef08afd8dfd5a1c03e95a8 28.38MB / 28.38MB 0.3s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 23.07MB / 265.08MB 0.3s
+#5 sha256:59e22667830bf04fb35e15ed9c70023e9d121719bb87f0db7f3159ee7c7e0b8d 22.02MB / 28.23MB 0.3s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 146.80MB / 382.98MB 0.6s
+#5 sha256:ea5d3216df1fb580c54c016ee13ff58eb965c0a0b0ef08afd8dfd5a1c03e95a8 28.38MB / 28.38MB 0.5s done
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 67.11MB / 265.08MB 0.5s
+#5 sha256:59e22667830bf04fb35e15ed9c70023e9d121719bb87f0db7f3159ee7c7e0b8d 28.23MB / 28.23MB 0.5s done
+#5 extracting sha256:59e22667830bf04fb35e15ed9c70023e9d121719bb87f0db7f3159ee7c7e0b8d
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 185.60MB / 382.98MB 0.8s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 113.25MB / 265.08MB 0.6s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 223.35MB / 382.98MB 0.9s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 156.24MB / 265.08MB 0.8s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 266.34MB / 382.98MB 1.1s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 200.28MB / 265.08MB 0.9s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 314.57MB / 382.98MB 1.2s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 241.17MB / 265.08MB 1.1s
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 373.29MB / 382.98MB 1.4s
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 265.08MB / 265.08MB 1.2s
+#5 extracting sha256:59e22667830bf04fb35e15ed9c70023e9d121719bb87f0db7f3159ee7c7e0b8d 1.8s done
+#5 sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 265.08MB / 265.08MB 3.6s done
+#5 sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 382.98MB / 382.98MB 4.3s done
+#5 extracting sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4
+#5 extracting sha256:74701f26999d7854982cfa51dafd83beeaf644031b943c4cbd0a245139a742a4 3.2s done
+#5 DONE 7.5s
+
+#5 [1/4] FROM docker.io/devkitpro/devkita64:latest@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
+#5 extracting sha256:ea5d3216df1fb580c54c016ee13ff58eb965c0a0b0ef08afd8dfd5a1c03e95a8
+#5 extracting sha256:ea5d3216df1fb580c54c016ee13ff58eb965c0a0b0ef08afd8dfd5a1c03e95a8 0.2s done
+#5 DONE 7.7s
+
+#5 [1/4] FROM docker.io/devkitpro/devkita64:latest@sha256:1fc388c3a0d34bd2045a6dadcb1020e069d5f876a187fd705de14b4440c00282
+#5 extracting sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691
+#5 extracting sha256:da5be4661c9ac4e389f9e5f939e58bff7d32bc60569fa7c14e849d5246881691 3.9s done
+#5 DONE 11.7s
+
+#6 [2/4] RUN dkp-pacman -Syu --noconfirm     switch-mesa     switch-sdl2     switch-tools     libnx     devkitA64 &&     dkp-pacman -Scc --noconfirm
+#6 0.299 :: Synchronizing package databases...
+#6 3.235  dkp-libs downloading...
+#6 3.235  dkp-linux downloading...
+#6 3.285 warning: switch-mesa-20.1.0-5 is up to date -- reinstalling
+#6 3.285 warning: switch-sdl2-2.28.5-4 is up to date -- reinstalling
+#6 3.285 warning: switch-tools-1.13.1-1 is up to date -- reinstalling
+#6 3.285 warning: libnx-4.12.0-1 is up to date -- reinstalling
+#6 3.285 :: Starting full system upgrade...
+#6 3.286 resolving dependencies...
+#6 3.288 looking for conflicting packages...
+#6 3.305 
+#6 3.305 Packages (12) devkitARM-r68-1  devkita64-binutils-2.46.0-1  devkita64-gcc-16.1.0-1  devkitarm-binutils-2.46.0-1  devkitarm-gcc-16.1.0-1  devkitarm-newlib-4.6.0.20260123-5  switch-cmake-1.6.1-1  devkitA64-r30-1  libnx-4.12.0-1  switch-mesa-20.1.0-5  switch-sdl2-2.28.5-4  switch-tools-1.13.1-1
+#6 3.305 
+#6 3.305 Total Download Size:   208.60 MiB
+#6 3.305 Total Installed Size:  845.95 MiB
+#6 3.305 Net Upgrade Size:       24.77 MiB
+#6 3.305 
+#6 3.305 :: Proceed with installation? [Y/n] 
+#6 3.305 :: Retrieving packages...
+#6 8.278  devkita64-gcc-16.1.0-1-x86_64 downloading...
+#6 8.278  devkitarm-gcc-16.1.0-1-x86_64 downloading...
+#6 8.278  libnx-4.12.0-1-any downloading...
+#6 8.278  devkita64-binutils-2.46.0-1-x86_64 downloading...
+#6 8.278  devkitarm-binutils-2.46.0-1-x86_64 downloading...
+#6 8.278  switch-mesa-20.1.0-5-any downloading...
+#6 8.278  switch-sdl2-2.28.5-4-any downloading...
+#6 8.278  devkitarm-newlib-4.6.0.20260123-5-any downloading...
+#6 8.278  switch-tools-1.13.1-1-x86_64 downloading...
+#6 8.278  switch-cmake-1.6.1-1-any downloading...
+#6 8.278  devkitARM-r68-1-any downloading...
+#6 8.278  devkitA64-r30-1-any downloading...
+#6 8.278 checking keyring...
+#6 8.293 checking package integrity...
+#6 8.891 loading package files...
+#6 8.907 checking for file conflicts...
+#6 8.914 checking available disk space...
+#6 8.951 :: Processing package changes...
+#6 8.951 reinstalling switch-mesa...
+#6 8.982 reinstalling libnx...
+#6 9.067 reinstalling switch-sdl2...
+#6 9.092 reinstalling switch-tools...
+#6 9.094 upgrading devkita64-binutils...
+#6 9.456 upgrading devkita64-gcc...
+#6 10.12 upgrading devkitA64...
+#6 10.13 upgrading devkitarm-binutils...
+#6 10.69 upgrading devkitarm-newlib...
+#6 11.38 upgrading devkitarm-gcc...
+#6 11.99 upgrading devkitARM...
+#6 11.99 upgrading switch-cmake...
+#6 12.03 
+#6 12.03 Cache directory: /opt/devkitpro/pacman/var/cache/pacman/pkg/
+#6 12.03 :: Do you want to remove ALL files from cache? [y/N] 
+#6 12.03 
+#6 12.03 Database directory: /opt/devkitpro/pacman/var/lib/pacman/
+#6 12.03 :: Do you want to remove unused repositories? [Y/n] 
+#6 12.03 removing unused sync repositories...
+#6 DONE 20.0s
+
+#7 [3/4] RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y         --default-toolchain "nightly-2026-10-04" --component rust-src,llvm-tools-preview &&     if [ "nightly-2026-10-04" != nightly ]; then         mv "/usr/local/rustup/toolchains/nightly-2026-10-04-x86_64-unknown-linux-gnu"            "/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu" &&         rm -f "/usr/local/rustup/update-hashes/nightly-2026-10-04-x86_64-unknown-linux-gnu" &&         rustup default nightly;     fi &&     rustc -vV
+#7 0.308 info: downloading installer
+#7 0.509 info: profile set to default
+#7 0.509 info: default host tuple is x86_64-unknown-linux-gnu
+#7 0.509 info: syncing channel updates for nightly-2026-10-04-x86_64-unknown-linux-gnu
+#7 0.756 info: latest update on 2026-10-04 for version 1.101.0-nightly (db8f076d2 2026-10-03)
+#7 0.756 info: downloading 8 components
+#7 13.59 
+#7 13.59 info: default toolchain set to nightly-2026-10-04-x86_64-unknown-linux-gnu
+#7 13.60   nightly-2026-10-04-x86_64-unknown-linux-gnu installed - rustc 1.101.0-nightly (db8f076d2 2026-10-03)
+#7 13.60 
+#7 13.60 
+#7 13.60 Rust is installed now. Great!
+#7 13.60 
+#7 13.60 To get started you may need to restart your current shell.
+#7 13.60 This would reload your PATH environment variable to include
+#7 13.60 Cargo's bin directory (/usr/local/cargo/bin).
+#7 13.60 
+#7 13.60 To configure your current shell, you need to source the
+#7 13.60 corresponding env file under /usr/local/cargo.
+#7 13.60 
+#7 13.60 Consider running the right command for your shell (note the leading DOT):
+#7 13.60 . "/usr/local/cargo/env" # For sh/ash/dash/pdksh/bash
+#7 13.60 cargo:rerun-if-env-changed=CC_x86_64-unknown-linux-gnu
+#7 13.60 CC_x86_64-unknown-linux-gnu = None
+#7 13.60 cargo:rerun-if-env-changed=CC_x86_64_unknown_linux_gnu
+#7 13.60 CC_x86_64_unknown_linux_gnu = None
+#7 13.60 cargo:rerun-if-env-changed=HOST_CC
+#7 13.60 HOST_CC = None
+#7 13.60 cargo:rerun-if-env-changed=CC
+#7 13.60 CC = None
+#7 13.60 cargo:rerun-if-env-changed=CC_ENABLE_DEBUG_OUTPUT
+#7 13.61 cargo:rerun-if-env-changed=CPATH
+#7 13.61 cargo:rerun-if-env-changed=C_INCLUDE_PATH
+#7 13.61 cargo:rerun-if-env-changed=CPLUS_INCLUDE_PATH
+#7 13.61 cargo:rerun-if-env-changed=OBJC_INCLUDE_PATH
+#7 13.61 cargo:rerun-if-env-changed=OBJCPLUS_INCLUDE_PATH
+#7 13.61 cargo:rerun-if-env-changed=COMPILER_PATH
+#7 13.61 cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH
+#7 13.61 cargo:rerun-if-env-changed=GCC_EXEC_PREFIX
+#7 13.61 cargo:rerun-if-env-changed=CRATE_CC_NO_DEFAULTS
+#7 13.61 CRATE_CC_NO_DEFAULTS = None
+#7 13.61 cargo:rerun-if-env-changed=CPPFLAGS
+#7 13.61 CPPFLAGS = None
+#7 13.61 cargo:rerun-if-env-changed=HOST_CPPFLAGS
+#7 13.61 HOST_CPPFLAGS = None
+#7 13.61 cargo:rerun-if-env-changed=CPPFLAGS_x86_64_unknown_linux_gnu
+#7 13.61 CPPFLAGS_x86_64_unknown_linux_gnu = None
+#7 13.61 cargo:rerun-if-env-changed=CPPFLAGS_x86_64-unknown-linux-gnu
+#7 13.61 CPPFLAGS_x86_64-unknown-linux-gnu = None
+#7 13.61 cargo:rerun-if-env-changed=CFLAGS
+#7 13.61 CFLAGS = None
+#7 13.61 cargo:rerun-if-env-changed=HOST_CFLAGS
+#7 13.61 HOST_CFLAGS = None
+#7 13.61 cargo:rerun-if-env-changed=CFLAGS_x86_64_unknown_linux_gnu
+#7 13.61 CFLAGS_x86_64_unknown_linux_gnu = None
+#7 13.61 cargo:rerun-if-env-changed=CFLAGS_x86_64-unknown-linux-gnu
+#7 13.61 CFLAGS_x86_64-unknown-linux-gnu = None
+#7 13.64 info: using existing install for nightly-x86_64-unknown-linux-gnu
+#7 13.64 info: default toolchain set to nightly-x86_64-unknown-linux-gnu
+#7 13.64 
+#7 13.65   nightly-x86_64-unknown-linux-gnu unchanged - rustc 1.101.0-nightly (db8f076d2 2026-10-03)
+#7 13.65 
+#7 13.66 rustc 1.101.0-nightly (db8f076d2 2026-10-03)
+#7 13.66 binary: rustc
+#7 13.66 commit-hash: db8f076d2619ce2585b0380dda06e8da25a40da4
+#7 13.66 commit-date: 2026-10-03
+#7 13.66 host: x86_64-unknown-linux-gnu
+#7 13.66 release: 1.101.0-nightly
+#7 13.66 LLVM version: 23.1.1
+#7 DONE 19.2s
+
+#8 [4/4] WORKDIR /workspace
+#8 DONE 0.3s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 33.5s done
+#9 exporting manifest sha256:289af4ca75f8bcd7a285f38026dd7203d476f59fe791970b5c65b84df4efebc9 done
+#9 exporting config sha256:61b07f7fbf07164a6e87e34202f8b883551742830e4512e773c8ac6f40feea7a done
+#9 exporting attestation manifest sha256:3901005b9a4fc2a29a3ff75bfc352103b45ab388a8e0270c2af7bd90ea22b9ea done
+#9 exporting manifest list sha256:31dc231a4744db76e8d08c75a9509c766bfd662c859fe339522a0a4e4fbbb6a0 done
+#9 naming to docker.io/library/horizon-switch-toolchain:local done
+#9 unpacking to docker.io/library/horizon-switch-toolchain:local
+#9 unpacking to docker.io/library/horizon-switch-toolchain:local 15.9s done
+#9 DONE 49.5s
+==> Building bevy-horizon-uam:local (UAM's generators: bison, flex, meson, mako)...
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 199B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/bevy-horizon-toolchain:local
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/2] FROM docker.io/library/bevy-horizon-toolchain:local@sha256:31dc231a4744db76e8d08c75a9509c766bfd662c859fe339522a0a4e4fbbb6a0
+#4 resolve docker.io/library/bevy-horizon-toolchain:local@sha256:31dc231a4744db76e8d08c75a9509c766bfd662c859fe339522a0a4e4fbbb6a0 done
+#4 DONE 0.0s
+
+#5 [2/2] RUN apt-get update && apt-get install -y --no-install-recommends bison flex meson python3-mako && rm -rf /var/lib/apt/lists/*
+#5 0.184 Get:1 http://deb.debian.org/debian bookworm-backports InRelease [59.4 kB]
+#5 0.202 Get:2 http://deb.debian.org/debian bookworm InRelease [151 kB]
+#5 0.219 Get:3 http://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+#5 0.228 Get:4 http://deb.debian.org/debian-security bookworm-security InRelease [34.8 kB]
+#5 0.282 Get:5 http://deb.debian.org/debian bookworm-backports/main amd64 Packages.diff/Index [63.3 kB]
+#5 0.283 Ign:5 http://deb.debian.org/debian bookworm-backports/main amd64 Packages.diff/Index
+#5 0.292 Get:6 http://deb.debian.org/debian bookworm-backports/main amd64 Packages [300 kB]
+#5 0.330 Get:7 http://deb.debian.org/debian bookworm/main amd64 Packages [8,790 kB]
+#5 0.375 Get:8 http://deb.debian.org/debian bookworm-updates/main amd64 Packages.diff/Index [21.8 kB]
+#5 0.376 Ign:8 http://deb.debian.org/debian bookworm-updates/main amd64 Packages.diff/Index
+#5 0.384 Get:9 http://deb.debian.org/debian bookworm-updates/main amd64 Packages [6,924 B]
+#5 0.415 Get:10 http://deb.debian.org/debian-security bookworm-security/main amd64 Packages [397 kB]
+#5 0.455 Hit:11 https://apt.devkitpro.org stable InRelease
+#5 1.039 Fetched 9,881 kB in 1s (11.5 MB/s)
+#5 1.039 Reading package lists...
+#5 1.367 Reading package lists...
+#5 1.666 Building dependency tree...
+#5 1.744 Reading state information...
+#5 1.813 The following additional packages will be installed:
+#5 1.813   m4 python3-distutils python3-lib2to3 python3-markupsafe
+#5 1.813   python3-pkg-resources python3-setuptools
+#5 1.814 Suggested packages:
+#5 1.814   bison-doc flex-doc m4-doc python-mako-doc python3-beaker
+#5 1.814   python-setuptools-doc
+#5 1.814 Recommended packages:
+#5 1.814   libfl-dev
+#5 1.891 The following NEW packages will be installed:
+#5 1.892   bison flex m4 meson python3-distutils python3-lib2to3 python3-mako
+#5 1.892   python3-markupsafe python3-setuptools
+#5 1.893 The following packages will be upgraded:
+#5 1.893   python3-pkg-resources
+#5 1.964 1 upgraded, 9 newly installed, 0 to remove and 93 not upgraded.
+#5 1.964 Need to get 3,551 kB of archives.
+#5 1.964 After this operation, 12.7 MB of additional disk space will be used.
+#5 1.964 Get:1 http://deb.debian.org/debian bookworm/main amd64 m4 amd64 1.4.19-3 [287 kB]
+#5 2.005 Get:2 http://deb.debian.org/debian bookworm/main amd64 flex amd64 2.6.4-8.2 [422 kB]
+#5 2.029 Get:3 http://deb.debian.org/debian bookworm/main amd64 bison amd64 2:3.8.2+dfsg-1+b1 [1,175 kB]
+#5 2.047 Get:4 http://deb.debian.org/debian bookworm/main amd64 python3-pkg-resources all 66.1.1-1+deb12u2 [297 kB]
+#5 2.048 Get:5 http://deb.debian.org/debian bookworm/main amd64 python3-lib2to3 all 3.11.2-3 [76.3 kB]
+#5 2.049 Get:6 http://deb.debian.org/debian bookworm/main amd64 python3-distutils all 3.11.2-3 [131 kB]
+#5 2.058 Get:7 http://deb.debian.org/debian bookworm/main amd64 python3-setuptools all 66.1.1-1+deb12u2 [522 kB]
+#5 2.070 Get:8 http://deb.debian.org/debian bookworm/main amd64 meson all 1.0.1-5 [548 kB]
+#5 2.073 Get:9 http://deb.debian.org/debian bookworm/main amd64 python3-markupsafe amd64 2.1.2-1+b1 [13.2 kB]
+#5 2.073 Get:10 http://deb.debian.org/debian bookworm/main amd64 python3-mako all 1.2.4+ds-1 [81.9 kB]
+#5 2.498 Fetched 3,551 kB in 0s (20.0 MB/s)
+#5 2.510 Selecting previously unselected package m4.
+#5 2.510 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 21137 files and directories currently installed.)
+#5 2.521 Preparing to unpack .../0-m4_1.4.19-3_amd64.deb ...
+#5 2.522 Unpacking m4 (1.4.19-3) ...
+#5 2.548 Selecting previously unselected package flex.
+#5 2.550 Preparing to unpack .../1-flex_2.6.4-8.2_amd64.deb ...
+#5 2.551 Unpacking flex (2.6.4-8.2) ...
+#5 2.586 Selecting previously unselected package bison.
+#5 2.588 Preparing to unpack .../2-bison_2%3a3.8.2+dfsg-1+b1_amd64.deb ...
+#5 2.590 Unpacking bison (2:3.8.2+dfsg-1+b1) ...
+#5 2.645 Preparing to unpack .../3-python3-pkg-resources_66.1.1-1+deb12u2_all.deb ...
+#5 2.694 Unpacking python3-pkg-resources (66.1.1-1+deb12u2) over (66.1.1-1+deb12u1) ...
+#5 2.818 Selecting previously unselected package python3-lib2to3.
+#5 2.821 Preparing to unpack .../4-python3-lib2to3_3.11.2-3_all.deb ...
+#5 2.821 Unpacking python3-lib2to3 (3.11.2-3) ...
+#5 2.843 Selecting previously unselected package python3-distutils.
+#5 2.844 Preparing to unpack .../5-python3-distutils_3.11.2-3_all.deb ...
+#5 2.845 Unpacking python3-distutils (3.11.2-3) ...
+#5 2.864 Selecting previously unselected package python3-setuptools.
+#5 2.866 Preparing to unpack .../6-python3-setuptools_66.1.1-1+deb12u2_all.deb ...
+#5 2.867 Unpacking python3-setuptools (66.1.1-1+deb12u2) ...
+#5 2.911 Selecting previously unselected package meson.
+#5 2.913 Preparing to unpack .../7-meson_1.0.1-5_all.deb ...
+#5 2.914 Unpacking meson (1.0.1-5) ...
+#5 2.963 Selecting previously unselected package python3-markupsafe.
+#5 2.965 Preparing to unpack .../8-python3-markupsafe_2.1.2-1+b1_amd64.deb ...
+#5 2.966 Unpacking python3-markupsafe (2.1.2-1+b1) ...
+#5 2.979 Selecting previously unselected package python3-mako.
+#5 2.981 Preparing to unpack .../9-python3-mako_1.2.4+ds-1_all.deb ...
+#5 2.982 Unpacking python3-mako (1.2.4+ds-1) ...
+#5 3.007 Setting up python3-pkg-resources (66.1.1-1+deb12u2) ...
+#5 3.155 Setting up m4 (1.4.19-3) ...
+#5 3.157 Setting up python3-markupsafe (2.1.2-1+b1) ...
+#5 3.229 Setting up bison (2:3.8.2+dfsg-1+b1) ...
+#5 3.233 update-alternatives: using /usr/bin/bison.yacc to provide /usr/bin/yacc (yacc) in auto mode
+#5 3.233 update-alternatives: warning: skip creation of /usr/share/man/man1/yacc.1.gz because associated file /usr/share/man/man1/bison.yacc.1.gz (of link group yacc) doesn't exist
+#5 3.234 Setting up python3-lib2to3 (3.11.2-3) ...
+#5 3.297 Setting up python3-mako (1.2.4+ds-1) ...
+#5 3.392 Setting up python3-distutils (3.11.2-3) ...
+#5 3.462 Setting up flex (2.6.4-8.2) ...
+#5 3.465 Setting up python3-setuptools (66.1.1-1+deb12u2) ...
+#5 3.734 Setting up meson (1.0.1-5) ...
+#5 DONE 5.4s
+
+#6 exporting to image
+#6 exporting layers
+#6 exporting layers 0.6s done
+#6 exporting manifest sha256:33ec1499c3bbe2c964abd792b2b03b8b45cdbb78ce256ca1c5a4cdaebd90cbbb done
+#6 exporting config sha256:dcc26700577fba5d1a41134af669340c0286a39099c4301e5982396204f94226 0.0s done
+#6 exporting attestation manifest sha256:1b8a9a543752bbc3e06ade3ddce1cc422f97d783110aa108279b09cf5d7845cd done
+#6 exporting manifest list sha256:fd215a5a09ebea980c93626df5319e1b4564e39acb4648e08024e152459a9c2b done
+#6 naming to docker.io/library/bevy-horizon-uam:local done
+#6 unpacking to docker.io/library/bevy-horizon-uam:local
+#6 unpacking to docker.io/library/bevy-horizon-uam:local 0.2s done
+#6 DONE 0.8s
+==> Cloning https://github.com/devkitPro/uam v1.1.0...
+==> Cloning https://github.com/devkitPro/deko3d v0.5.0...
+==> Cloning https://github.com/fincs/dekotools c15523cea963c04fad77a46f23c3a96d26a86ab9...
+==> Cross-compiling UAM for the console...
+The Meson build system
+Version: 1.0.1
+Source dir: /deko3d/src/uam
+Build dir: /deko3d/build
+Build type: cross build
+Project name: uam
+Project version: 1.1.0
+C compiler for the host machine: aarch64-none-elf-gcc (gcc 16.1.0 "aarch64-none-elf-gcc (devkitA64) 16.1.0")
+C linker for the host machine: aarch64-none-elf-gcc ld.bfd 2.46.0.20260210
+C++ compiler for the host machine: aarch64-none-elf-g++ (gcc 16.1.0 "aarch64-none-elf-g++ (devkitA64) 16.1.0")
+C++ linker for the host machine: aarch64-none-elf-g++ ld.bfd 2.46.0.20260210
+C compiler for the build machine: cc (gcc 12.2.0 "cc (Debian 12.2.0-14+deb12u1) 12.2.0")
+C linker for the build machine: cc ld.bfd 2.40
+C++ compiler for the build machine: c++ (gcc 12.2.0 "c++ (Debian 12.2.0-14+deb12u1) 12.2.0")
+C++ linker for the build machine: c++ ld.bfd 2.40
+Build machine cpu family: x86_64
+Build machine cpu: x86_64
+Host machine cpu family: aarch64
+Host machine cpu: cortex-a57
+Target machine cpu family: aarch64
+Target machine cpu: cortex-a57
+WARNING: You should add the boolean check kwarg to the run_command call.
+         It currently defaults to false,
+         but it will default to true in future releases of meson.
+         See also: https://github.com/mesonbuild/meson/issues/9300
+Program bison found: YES (/usr/bin/bison)
+Program flex found: YES (/usr/bin/flex)
+Checking for function "posix_memalign" : YES 
+Compiler for C supports arguments -ffunction-sections: YES 
+Compiler for C supports arguments -Werror=implicit-function-declaration: YES 
+Compiler for C++ supports arguments -Wno-class-memaccess: YES 
+Compiler for C++ supports arguments -Wno-non-virtual-dtor: YES 
+Compiler for C supports link arguments -Wl,--gc-sections: NO 
+Build targets in project: 8
+
+uam 1.1.0
+
+  User defined options
+    Cross files: /tmp/cross.ini
+    buildtype  : release
+    strip      : false
+    b_ndebug   : true
+
+Found ninja-1.11.1 at /usr/bin/ninja
+ninja: Entering directory `build'
+[1/187] Generating mesa-imported/glsl/glsl_lexer_cpp with a custom command
+[2/187] Generating mesa-imported/glsl/glcpp/glcpp-lex.c with a custom command
+[3/187] Generating mesa-imported/glsl/glcpp/glcpp-parse.[ch] with a custom command
+[4/187] Generating mesa-imported/glsl/ir_expression_operation_constant.h with a custom command (wrapped by meson to capture output)
+[5/187] Generating mesa-imported/glsl/ir_expression_operation.h with a custom command (wrapped by meson to capture output)
+[6/187] Generating mesa-imported/glsl/ir_expression_operation_strings.h with a custom command (wrapped by meson to capture output)
+[7/187] Generating mesa-imported/glsl/glsl_parser with a custom command
+[8/187] Compiling C++ object libuam.a.p/source_compiler_iface.cpp.o
+[9/187] Compiling C object libuam.a.p/source_mini-os.c.o
+[10/187] Compiling C++ object libuam.a.p/source_glsl_frontend.cpp.o
+[11/187] Compiling C++ object libuam.a.p/source_tgsi_support.cpp.o
+[12/187] Compiling C object libuam.a.p/meson-generated_.._mesa-imported_glsl_glcpp_glcpp-parse.c.o
+mesa-imported/glsl/glcpp/glcpp-parse.c: In function 'glcpp_parser_parse':
+mesa-imported/glsl/glcpp/glcpp-parse.c:72:25: warning: variable 'glcpp_parser_nerrs' set but not used [-Wunused-but-set-variable=]
+   72 | #define yynerrs         glcpp_parser_nerrs
+      |                         ^~~~~~~~~~~~~~~~~~
+mesa-imported/glsl/glcpp/glcpp-parse.c:1661:9: note: in expansion of macro 'yynerrs'
+ 1661 |     int yynerrs = 0;
+      |         ^~~~~~~
+[13/187] Compiling C object libuam.a.p/meson-generated_.._mesa-imported_glsl_glcpp_glcpp-lex.c.o
+[14/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_bb.cpp.o
+[15/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_build_util.cpp.o
+[16/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir.cpp.o
+[17/187] Compiling C++ object libuam.a.p/meson-generated_.._mesa-imported_glsl_glsl_parser.cpp.o
+mesa-imported/glsl/glsl_parser.cpp: In function 'int _mesa_glsl_parse(_mesa_glsl_parse_state*)':
+mesa-imported/glsl/glsl_parser.cpp:72:25: warning: variable '_mesa_glsl_nerrs' set but not used [-Wunused-but-set-variable=]
+   72 | #define yynerrs         _mesa_glsl_nerrs
+      |                         ^~~~~~~~~~~~~~~~
+mesa-imported/glsl/glsl_parser.cpp:2293:9: note: in expansion of macro 'yynerrs'
+ 2293 |     int yynerrs = 0;
+      |         ^~~~~~~
+[18/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_emit_gk110.cpp.o
+[19/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_emit_nv50.cpp.o
+[20/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_graph.cpp.o
+[21/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_lowering_gm107.cpp.o
+In file included from ../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:1,
+                 from ../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.cpp:28:
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_nvc0.h:60:17: warning: 'virtual bool nv50_ir::NVC0LegalizeSSA::visit(nv50_ir::BasicBlock*)' was hidden [-Woverloaded-virtual=]
+   60 |    virtual bool visit(BasicBlock *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:22:17: note:   by 'virtual bool nv50_ir::GM107LegalizeSSA::visit(nv50_ir::Instruction*)'
+   22 |    virtual bool visit(Instruction *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_nvc0.h:61:17: warning: 'virtual bool nv50_ir::NVC0LegalizeSSA::visit(nv50_ir::Function*)' was hidden [-Woverloaded-virtual=]
+   61 |    virtual bool visit(Function *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:22:17: note:   by 'virtual bool nv50_ir::GM107LegalizeSSA::visit(nv50_ir::Instruction*)'
+   22 |    virtual bool visit(Instruction *);
+      |                 ^~~~~
+[22/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_emit_nvc0.cpp.o
+[23/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_emit_gm107.cpp.o
+[24/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_print.cpp.o
+[25/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_lowering_nv50.cpp.o
+[26/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_ssa.cpp.o
+[27/187] Compiling C++ object libuam.a.p/meson-generated_.._mesa-imported_glsl_glsl_lexer.cpp.o
+[28/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_from_tgsi.cpp.o
+[29/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_target.cpp.o
+[30/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_target_nv50.cpp.o
+[31/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_target_gm107.cpp.o
+In file included from ../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:1,
+                 from ../src/uam/mesa-imported/codegen/nv50_ir_target_gm107.cpp:25:
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_nvc0.h:60:17: warning: 'virtual bool nv50_ir::NVC0LegalizeSSA::visit(nv50_ir::BasicBlock*)' was hidden [-Woverloaded-virtual=]
+   60 |    virtual bool visit(BasicBlock *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:22:17: note:   by 'virtual bool nv50_ir::GM107LegalizeSSA::visit(nv50_ir::Instruction*)'
+   22 |    virtual bool visit(Instruction *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_nvc0.h:61:17: warning: 'virtual bool nv50_ir::NVC0LegalizeSSA::visit(nv50_ir::Function*)' was hidden [-Woverloaded-virtual=]
+   61 |    virtual bool visit(Function *);
+      |                 ^~~~~
+../src/uam/mesa-imported/codegen/nv50_ir_lowering_gm107.h:22:17: note:   by 'virtual bool nv50_ir::GM107LegalizeSSA::visit(nv50_ir::Instruction*)'
+   22 |    virtual bool visit(Instruction *);
+      |                 ^~~~~
+[32/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_aa_point.c.o
+[33/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_build.c.o
+[34/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_lowering_nvc0.cpp.o
+[35/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_util.cpp.o
+[36/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_emulate.c.o
+[37/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_from_mesa.c.o
+[38/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_info.c.o
+[39/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_iterate.c.o
+[40/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_dump.c.o
+[41/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_target_nvc0.cpp.o
+[42/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_parse.c.o
+[43/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_point_sprite.c.o
+[44/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_sanity.c.o
+[45/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_strings.c.o
+[46/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_transform.c.o
+[47/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_two_side.c.o
+[48/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_scan.c.o
+[49/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_lowering.c.o
+[50/187] Compiling C object libuam.a.p/mesa-imported_util_bitscan.c.o
+[51/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_util.c.o
+[52/187] Compiling C object libuam.a.p/mesa-imported_util_half_float.c.o
+[53/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_peephole.cpp.o
+[54/187] Compiling C object libuam.a.p/mesa-imported_util_hash_table.c.o
+[55/187] Compiling C object libuam.a.p/mesa-imported_util_set.c.o
+[56/187] Compiling C object libuam.a.p/mesa-imported_util_string_buffer.c.o
+[57/187] Compiling C object libuam.a.p/mesa-imported_util_strtod.c.o
+[58/187] Compiling C object libuam.a.p/mesa-imported_util_u_bitmask.c.o
+[59/187] Compiling C object libuam.a.p/mesa-imported_util_ralloc.c.o
+[60/187] Compiling C object libuam.a.p/mesa-imported_util_u_debug.c.o
+In file included from ../src/uam/mesa-imported/util/u_debug.c:42:
+../src/uam/mesa-imported/util/u_debug.c: In function 'str_has_option':
+../src/uam/mesa-imported/util/u_debug.c:245:33: warning: array subscript has type 'char' [-Wchar-subscripts]
+  245 |          if (!*str || !(isalnum(*str) || *str == '_')) {
+      |                                 ^~~~
+[61/187] Compiling C object libuam.a.p/mesa-imported_util_u_format.c.o
+[62/187] Compiling C++ object libuam.a.p/mesa-imported_codegen_nv50_ir_ra.cpp.o
+[63/187] Compiling C object libuam.a.p/mesa-imported_cso_cache_cso_cache.c.o
+[64/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ast_expr.cpp.o
+[65/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_ureg.c.o
+../src/uam/mesa-imported/tgsi/tgsi_ureg.c:478:1: warning: conflicting types for 'ureg_DECL_output_masked' due to enum/integer mismatch; have 'struct ureg_dst(struct ureg_program *, unsigned int,  unsigned int,  unsigned int,  unsigned int,  unsigned int)' [-Wenum-int-mismatch]
+  478 | ureg_DECL_output_masked(struct ureg_program *ureg,
+      | ^~~~~~~~~~~~~~~~~~~~~~~
+In file included from ../src/uam/mesa-imported/tgsi/tgsi_ureg.c:32:
+../src/uam/mesa-imported/tgsi/tgsi_ureg.h:259:1: note: previous declaration of 'ureg_DECL_output_masked' with type 'struct ureg_dst(struct ureg_program *, enum tgsi_semantic,  unsigned int,  unsigned int,  unsigned int,  unsigned int)'
+  259 | ureg_DECL_output_masked(struct ureg_program *,
+      | ^~~~~~~~~~~~~~~~~~~~~~~
+[66/187] Compiling C object libuam.a.p/mesa-imported_cso_cache_cso_hash.c.o
+[67/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ast_array_index.cpp.o
+[68/187] Compiling C object libuam.a.p/mesa-imported_tgsi_tgsi_text.c.o
+[69/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ast_type.cpp.o
+[70/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_builtin_types.cpp.o
+[71/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ast_function.cpp.o
+[72/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_builtin_variables.cpp.o
+[73/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_glsl_symbol_table.cpp.o
+[74/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_hir_field_selection.cpp.o
+[75/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_array_refcount.cpp.o
+[76/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_basic_block.cpp.o
+[77/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_generate_ir.cpp.o
+[78/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_builder.cpp.o
+[79/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_clone.cpp.o
+[80/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_glsl_parser_extras.cpp.o
+[81/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_expression_flattening.cpp.o
+[82/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_equals.cpp.o
+[83/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_function_can_inline.cpp.o
+[84/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ast_to_hir.cpp.o
+[85/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_function.cpp.o
+[86/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_function_detect_recursion.cpp.o
+[87/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_hierarchical_visitor.cpp.o
+[88/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_hv_accept.cpp.o
+[89/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_rvalue_visitor.cpp.o
+[90/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_set_program_inouts.cpp.o
+[91/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_print_visitor.cpp.o
+[92/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_variable_refcount.cpp.o
+[93/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_validate.cpp.o
+[94/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir.cpp.o
+../src/uam/mesa-imported/glsl/ir.cpp: In constructor 'ir_assignment::ir_assignment(ir_dereference*, ir_rvalue*, ir_rvalue*, unsigned int)':
+../src/uam/mesa-imported/glsl/ir.cpp:160:11: warning: variable 'lhs_components' set but not used [-Wunused-but-set-variable=]
+  160 |       int lhs_components = 0;
+      |           ^~~~~~~~~~~~~~
+[95/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_interface_blocks.cpp.o
+[96/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_reader.cpp.o
+[97/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_functions.cpp.o
+[98/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_atomics.cpp.o
+[99/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_uniform_block_active_visitor.cpp.o
+[100/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_uniform_initializers.cpp.o
+[101/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_uniform_blocks.cpp.o
+[102/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_linker_util.cpp.o
+[103/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_uniforms.cpp.o
+[104/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_loop_analysis.cpp.o
+[105/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_loop_unroll.cpp.o
+[106/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_link_varyings.cpp.o
+[107/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_blend_equation_advanced.cpp.o
+[108/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_const_arrays_to_uniforms.cpp.o
+[109/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_buffer_access.cpp.o
+[110/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_discard.cpp.o
+[111/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_cs_derived.cpp.o
+[112/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_discard_flow.cpp.o
+[113/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_distance.cpp.o
+[114/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_if_to_cond_assign.cpp.o
+[115/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_int64.cpp.o
+[116/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_jumps.cpp.o
+In file included from ../src/uam/mesa-imported/glsl/ir.h:34,
+                 from ../src/uam/mesa-imported/glsl/lower_jumps.cpp:61:
+../src/uam/mesa-imported/glsl/ir_visitor.h:76:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_variable*)' was hidden [-Woverloaded-virtual=]
+   76 |    virtual void visit(class ir_variable *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:77:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_expression*)' was hidden [-Woverloaded-virtual=]
+   77 |    virtual void visit(class ir_expression *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:78:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_texture*)' was hidden [-Woverloaded-virtual=]
+   78 |    virtual void visit(class ir_texture *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:79:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_swizzle*)' was hidden [-Woverloaded-virtual=]
+   79 |    virtual void visit(class ir_swizzle *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:80:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_dereference_variable*)' was hidden [-Woverloaded-virtual=]
+   80 |    virtual void visit(class ir_dereference_variable *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:81:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_dereference_array*)' was hidden [-Woverloaded-virtual=]
+   81 |    virtual void visit(class ir_dereference_array *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:82:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_dereference_record*)' was hidden [-Woverloaded-virtual=]
+   82 |    virtual void visit(class ir_dereference_record *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:83:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_assignment*)' was hidden [-Woverloaded-virtual=]
+   83 |    virtual void visit(class ir_assignment *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:84:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_constant*)' was hidden [-Woverloaded-virtual=]
+   84 |    virtual void visit(class ir_constant *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:85:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_call*)' was hidden [-Woverloaded-virtual=]
+   85 |    virtual void visit(class ir_call *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:86:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_emit_vertex*)' was hidden [-Woverloaded-virtual=]
+   86 |    virtual void visit(class ir_emit_vertex *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:87:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_end_primitive*)' was hidden [-Woverloaded-virtual=]
+   87 |    virtual void visit(class ir_end_primitive *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/ir_visitor.h:88:17: warning: 'virtual void ir_control_flow_visitor::visit(ir_barrier*)' was hidden [-Woverloaded-virtual=]
+   88 |    virtual void visit(class ir_barrier *) {}
+      |                 ^~~~~
+../src/uam/mesa-imported/glsl/lower_jumps.cpp:394:17: note:   by 'virtual void {anonymous}::ir_lower_jumps_visitor::visit(ir_loop_jump*)'
+  394 |    virtual void visit(class ir_loop_jump * ir)
+      |                 ^~~~~
+[117/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_linker.cpp.o
+../src/uam/mesa-imported/glsl/linker.cpp:239:30: warning: 'virtual ir_visitor_status {anonymous}::deref_type_updater::visit(ir_dereference_variable*)' was hidden [-Woverloaded-virtual=]
+  239 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/linker.cpp:281:30: note:   by 'virtual ir_visitor_status {anonymous}::array_resize_visitor::visit(ir_variable*)'
+  281 |    virtual ir_visitor_status visit(ir_variable *var)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/linker.cpp:239:30: warning: 'virtual ir_visitor_status {anonymous}::deref_type_updater::visit(ir_dereference_variable*)' was hidden [-Woverloaded-virtual=]
+  239 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/linker.cpp:1519:30: note:   by 'virtual ir_visitor_status array_sizing_visitor::visit(ir_variable*)'
+ 1519 |    virtual ir_visitor_status visit(ir_variable *var)
+      |                              ^~~~~
+[118/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_mat_op_to_vec.cpp.o
+[119/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_offset_array.cpp.o
+[120/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_noise.cpp.o
+[121/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_output_reads.cpp.o
+[122/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_named_interface_blocks.cpp.o
+[123/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_packed_varyings.cpp.o
+[124/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_shared_reference.cpp.o
+[125/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_builtin_functions.cpp.o
+[126/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_instructions.cpp.o
+[127/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_packing_builtins.cpp.o
+[128/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_subroutine.cpp.o
+[129/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_texture_projection.cpp.o
+[130/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_tess_level.cpp.o
+[131/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vector.cpp.o
+[132/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_variable_index_to_cond_assign.cpp.o
+[133/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vec_index_to_swizzle.cpp.o
+[134/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vec_index_to_cond_assign.cpp.o
+[135/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vector_derefs.cpp.o
+[136/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vector_insert.cpp.o
+[137/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_vertex_id.cpp.o
+[138/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_lower_ubo_reference.cpp.o
+[139/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_conditional_discard.cpp.o
+[140/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_constant_folding.cpp.o
+[141/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_array_splitting.cpp.o
+[142/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_constant_variable.cpp.o
+In file included from ../src/uam/mesa-imported/glsl/ir.h:35,
+                 from ../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:35:
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:136:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_if*)' was hidden [-Woverloaded-virtual=]
+  136 |    virtual ir_visitor_status visit_enter(class ir_if *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:138:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_emit_vertex*)' was hidden [-Woverloaded-virtual=]
+  138 |    virtual ir_visitor_status visit_enter(class ir_emit_vertex *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:140:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_end_primitive*)' was hidden [-Woverloaded-virtual=]
+  140 |    virtual ir_visitor_status visit_enter(class ir_end_primitive *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:114:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_function_signature*)' was hidden [-Woverloaded-virtual=]
+  114 |    virtual ir_visitor_status visit_enter(class ir_function_signature *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:116:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_function*)' was hidden [-Woverloaded-virtual=]
+  116 |    virtual ir_visitor_status visit_enter(class ir_function *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:118:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_expression*)' was hidden [-Woverloaded-virtual=]
+  118 |    virtual ir_visitor_status visit_enter(class ir_expression *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:120:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_texture*)' was hidden [-Woverloaded-virtual=]
+  120 |    virtual ir_visitor_status visit_enter(class ir_texture *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:122:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_swizzle*)' was hidden [-Woverloaded-virtual=]
+  122 |    virtual ir_visitor_status visit_enter(class ir_swizzle *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:124:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_dereference_array*)' was hidden [-Woverloaded-virtual=]
+  124 |    virtual ir_visitor_status visit_enter(class ir_dereference_array *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:126:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_dereference_record*)' was hidden [-Woverloaded-virtual=]
+  126 |    virtual ir_visitor_status visit_enter(class ir_dereference_record *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:132:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_return*)' was hidden [-Woverloaded-virtual=]
+  132 |    virtual ir_visitor_status visit_enter(class ir_return *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:112:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_loop*)' was hidden [-Woverloaded-virtual=]
+  112 |    virtual ir_visitor_status visit_enter(class ir_loop *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:134:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit_enter(ir_discard*)' was hidden [-Woverloaded-virtual=]
+  134 |    virtual ir_visitor_status visit_enter(class ir_discard *);
+      |                              ^~~~~~~~~~~
+../src/uam/mesa-imported/glsl/opt_constant_variable.cpp:52:30: note:   by 'virtual ir_visitor_status {anonymous}::ir_constant_variable_visitor::visit_enter(ir_dereference_variable*)'
+   52 |    virtual ir_visitor_status visit_enter(ir_dereference_variable *);
+      |                              ^~~~~~~~~~~
+[143/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_dead_builtin_variables.cpp.o
+[144/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_constant_propagation.cpp.o
+[145/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_copy_propagation_elements.cpp.o
+[146/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_algebraic.cpp.o
+[147/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_dead_functions.cpp.o
+[148/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_dead_code_local.cpp.o
+In file included from ../src/uam/mesa-imported/glsl/ir.h:35,
+                 from ../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:36:
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:87:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit(ir_constant*)' was hidden [-Woverloaded-virtual=]
+   87 |    virtual ir_visitor_status visit(class ir_constant *);
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:94:30: note:   by 'virtual ir_visitor_status {anonymous}::kill_for_derefs_visitor::visit(ir_dereference_variable*)'
+   94 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:85:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit(ir_rvalue*)' was hidden [-Woverloaded-virtual=]
+   85 |    virtual ir_visitor_status visit(class ir_rvalue *);
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:94:30: note:   by 'virtual ir_visitor_status {anonymous}::kill_for_derefs_visitor::visit(ir_dereference_variable*)'
+   94 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:88:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit(ir_loop_jump*)' was hidden [-Woverloaded-virtual=]
+   88 |    virtual ir_visitor_status visit(class ir_loop_jump *);
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:94:30: note:   by 'virtual ir_visitor_status {anonymous}::kill_for_derefs_visitor::visit(ir_dereference_variable*)'
+   94 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:86:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit(ir_variable*)' was hidden [-Woverloaded-virtual=]
+   86 |    virtual ir_visitor_status visit(class ir_variable *);
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:94:30: note:   by 'virtual ir_visitor_status {anonymous}::kill_for_derefs_visitor::visit(ir_dereference_variable*)'
+   94 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/ir_hierarchical_visitor.h:89:30: warning: 'virtual ir_visitor_status ir_hierarchical_visitor::visit(ir_barrier*)' was hidden [-Woverloaded-virtual=]
+   89 |    virtual ir_visitor_status visit(class ir_barrier *);
+      |                              ^~~~~
+../src/uam/mesa-imported/glsl/opt_dead_code_local.cpp:94:30: note:   by 'virtual ir_visitor_status {anonymous}::kill_for_derefs_visitor::visit(ir_dereference_variable*)'
+   94 |    virtual ir_visitor_status visit(ir_dereference_variable *ir)
+      |                              ^~~~~
+[149/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_dead_code.cpp.o
+[150/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_flatten_nested_if_blocks.cpp.o
+[151/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_flip_matrices.cpp.o
+[152/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_if_simplification.cpp.o
+[153/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_dead_builtin_varyings.cpp.o
+[154/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_function_inlining.cpp.o
+[155/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_redundant_jumps.cpp.o
+[156/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_structure_splitting.cpp.o
+[157/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_rebalance_tree.cpp.o
+[158/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_minmax.cpp.o
+[159/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_swizzle.cpp.o
+[160/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_propagate_invariance.cpp.o
+[161/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_vectorize.cpp.o
+[162/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_opt_tree_grafting.cpp.o
+[163/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_s_expression.cpp.o
+[164/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_string_to_uint_map.cpp.o
+[165/187] Compiling C object libuam.a.p/mesa-imported_glsl_glcpp_pp.c.o
+[166/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_standalone_scaffolding.cpp.o
+[167/187] Compiling C object libuam.a.p/mesa-imported_compiler_shader_enums.c.o
+[168/187] Compiling C object libuam.a.p/mesa-imported_compiler_blob.c.o
+[169/187] Compiling C object libuam.a.p/mesa-imported_program_prog_parameter.c.o
+../src/uam/mesa-imported/program/prog_parameter.c:408:50: warning: argument 2 of type 'const gl_state_index16[5]' {aka 'const short int[5]'} with mismatched bound [-Warray-parameter=]
+  408 |                           const gl_state_index16 stateTokens[STATE_LENGTH])
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
+In file included from ../src/uam/mesa-imported/program/prog_parameter.c:36:
+../src/uam/mesa-imported/program/prog_parameter.h:174:50: note: previously declared as 'const gl_state_index16[]' {aka 'const short int[]'}
+  174 |                           const gl_state_index16 stateTokens[]);
+      |                           ~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+[170/187] Compiling C object libuam.a.p/mesa-imported_program_prog_instruction.c.o
+[171/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_serialize.cpp.o
+[172/187] Compiling C object libuam.a.p/mesa-imported_program_symbol_table.c.o
+[173/187] Compiling C object libuam.a.p/mesa-imported_state_tracker_st_format.c.o
+[174/187] Compiling C++ object libuam.a.p/mesa-imported_program_ir_to_mesa.cpp.o
+[175/187] Compiling C++ object libuam.a.p/mesa-imported_state_tracker_st_glsl_to_tgsi_private.cpp.o
+[176/187] Compiling C++ object libuam.a.p/mesa-imported_state_tracker_st_glsl_to_tgsi_array_merge.cpp.o
+[177/187] Compiling C++ object libuam.a.p/mesa-imported_state_tracker_st_glsl_types.cpp.o
+[178/187] Compiling C object libuam.a.p/mesa-imported_main_imports.c.o
+[179/187] Compiling C object libuam.a.p/mesa-imported_main_shaderimage.c.o
+[180/187] Compiling C++ object libuam.a.p/mesa-imported_main_uniform_query.cpp.o
+[181/187] Compiling C++ object libuam.a.p/mesa-imported_state_tracker_st_glsl_to_tgsi_temprename.cpp.o
+[182/187] Compiling C object libuam.a.p/mesa-imported_main_uniforms.c.o
+[183/187] Compiling C++ object libuam.a.p/source_dkp_uam.cpp.o
+[184/187] Compiling C++ object libuam.a.p/mesa-imported_compiler_glsl_types.cpp.o
+[185/187] Compiling C++ object libuam.a.p/mesa-imported_glsl_ir_constant_expression.cpp.o
+[186/187] Compiling C++ object libuam.a.p/mesa-imported_state_tracker_st_glsl_to_tgsi.cpp.o
+[187/187] Linking static target libuam.a
+==> Building deko3d for the console...
+The Meson build system
+Version: 1.0.1
+Source dir: /deko3d/src/dekotools
+Build dir: /deko3d/build-dekotools
+Build type: native build
+Project name: dekotools
+Project version: 1.0.0
+C++ compiler for the host machine: c++ (gcc 12.2.0 "c++ (Debian 12.2.0-14+deb12u1) 12.2.0")
+C++ linker for the host machine: c++ ld.bfd 2.40
+Host machine cpu family: x86_64
+Host machine cpu: x86_64
+Program bison found: YES (/usr/bin/bison)
+Program flex found: YES (/usr/bin/flex)
+Build targets in project: 2
+
+Found ninja-1.11.1 at /usr/bin/ninja
+ninja: Entering directory `build-dekotools'
+[1/16] Generating from 'source/MmeLexer.lpp'..
+[2/16] Generating from 'source/DefLexer.lpp'..
+[3/16] Generating from 'source/DefParser.ypp'..
+[4/16] Generating from 'source/MmeParser.ypp'..
+[5/16] Compiling C++ object dekodef.p/source_dekodef.cpp.o
+[6/16] Compiling C++ object dekodef.p/meson-generated_DefParser.cpp.o
+[7/16] Compiling C++ object dekodef.p/source_DefBackendCpp.cpp.o
+[8/16] Compiling C++ object dekomme.p/meson-generated_MmeParser.cpp.o
+[9/16] Compiling C++ object dekodef.p/meson-generated_DefLexer.cpp.o
+[10/16] Compiling C++ object dekodef.p/source_DefDocument.cpp.o
+[11/16] Compiling C++ object dekomme.p/source_dekomme.cpp.o
+[12/16] Compiling C++ object dekodef.p/source_DefBackendMme.cpp.o
+[13/16] Compiling C++ object dekomme.p/source_MmeDocument.cpp.o
+[14/16] Linking target dekodef
+[15/16] Compiling C++ object dekomme.p/meson-generated_MmeLexer.cpp.o
+[16/16] Linking target dekomme
+make: Entering directory '/deko3d/src/deko3d'
+engine_2d.def
+engine_2d.def
+engine_3d.def
+engine_3d.def
+engine_compute.def
+engine_compute.def
+engine_copy.def
+engine_gpfifo.def
+engine_copy.def
+engine_gpfifo.def
+engine_inline.def
+mme_macros.h
+engine_inline.def
+mme_macros.h
+cmd_bind_common.cpp
+codesegmgr.cpp
+dk_cmdbuf.cpp
+cmd_bind_common.cpp
+dk_device.cpp
+codesegmgr.cpp
+dk_cmdbuf.cpp
+dk_fence.cpp
+dk_image.cpp
+dk_memblock.cpp
+dk_device.cpp
+dk_fence.cpp
+dk_queue.cpp
+dk_shader.cpp
+dk_image.cpp
+dk_memblock.cpp
+dk_queue.cpp
+dk_swapchain.cpp
+dk_shader.cpp
+dk_variable.cpp
+dk_swapchain.cpp
+gpu_error.cpp
+queue_compute.cpp
+queue_workbuf.cpp
+dk_variable.cpp
+gpu_error.cpp
+queue_compute.cpp
+gpu_3d_base.cpp
+gpu_3d_ibo.cpp
+gpu_3d_ms.cpp
+queue_workbuf.cpp
+gpu_3d_base.cpp
+gpu_3d_ibo.cpp
+gpu_3d_ms.cpp
+gpu_3d_state.cpp
+gpu_3d_vbo.cpp
+gpu_3d_state.cpp
+gpu_3d_vbo.cpp
+gpu_3d_zcull.cpp
+gpu_base.cpp
+gpu_3d_zcull.cpp
+gpu_compute.cpp
+gpu_transfer.cpp
+gpu_base.cpp
+gpu_compute.cpp
+gpu_transfer.cpp
+image_formats.cpp
+image_formats.cpp
+tic_generate.cpp
+tsc_generate.cpp
+tic_generate.cpp
+tsc_generate.cpp
+libdeko3dd.a
+libdeko3d.a
+make: Leaving directory '/deko3d/src/deko3d'
+==> Done: /home/runner/work/horizon-nx/horizon-nx/bevy-horizon-deko3d/deko3d/lib/{libuam.a,libdeko3d_bh.a,libdeko3dd_bh.a}
+uam v1.1.0 5a5afc2bae8b55409ab36ba45be63fcb73f68993
+patch 33563e16d665c1ea0d6bcc450a064e646ce2de17fbd7d1168af9b0ff69086228 patches/uam/console-library.patch
+deko3d v0.5.0 5cc144dcf5606fbcd78430f6c62923546e5f9cf4
+patch d02173d644a4f31e27278523465e8952b6912a4799d188a55e55a028f53466b6 patches/deko3d/alpha-dst-blend-factor.patch
+patch 823d36e1f6e542bd83bc674fee264753fd0f41457f962867c5d72ca4f9b9ccb5 patches/deko3d/release-reports.patch
+patch 09633a348a24b323afbb5b83ccaf68e73bfa29f023dc2d0a736f6be7ff010924 patches/deko3d/multi-draw-indirect.patch
+dekotools c15523cea963c04fad77a46f23c3a96d26a86ab9
+::warning::No HORIZON_MSA_CLIENT_ID secret: this test build has no Microsoft sign-in.
+renderer: deko3d; features: audio,controllers,horizon-extras,create,deko3d; output: /home/runner/work/horizon-nx/horizon-nx/horizon-nx/target/aarch64-nintendo-horizon/release/horizon-deko3d.nro
+    Updating crates.io index
+warning: patch `arboard v3.6.1 (/src/horizon/third_party/patches/arboard)` was not used in the crate graph
+warning: patch `cpal v0.17.3 (/src/bevy-horizon/patches/cpal)` was not used in the crate graph
+warning: patch `fs4 v1.1.0 (/src/horizon/third_party/patches/fs4)` was not used in the crate graph
+warning: patch `getrandom v0.4.3 (/src/bevy-horizon/patches/getrandom)` was not used in the crate graph
+warning: patch `getrandom v0.2.17 (/src/bevy-horizon/patches/getrandom-0.2)` was not used in the crate graph
+warning: patch `getrandom v0.3.4 (/src/horizon/third_party/patches/getrandom-0.3)` was not used in the crate graph
+warning: patch `libmimalloc-sys v0.1.49 (/src/horizon/third_party/patches/libmimalloc-sys)` was not used in the crate graph
+warning: patch `memmap2 v0.9.11 (/src/bevy-horizon/patches/memmap2)` was not used in the crate graph
+warning: patch `mio v1.2.4 (/src/horizon/third_party/patches/mio)` was not used in the crate graph
+warning: patch `polling v3.10.0 (/src/bevy-horizon/patches/polling)` was not used in the crate graph
+warning: patch `raw-window-handle v0.6.2 (/src/bevy-horizon/patches/raw-window-handle)` was not used in the crate graph
+warning: patch `ring v0.17.14 (/src/bevy-horizon/patches/ring)` was not used in the crate graph
+warning: patch `rustix v1.1.5 (/src/horizon/third_party/patches/rustix)` was not used in the crate graph
+warning: patch `socket2 v0.5.10 (/src/horizon/third_party/patches/socket2)` was not used in the crate graph
+warning: patch `wgpu v30.0.1 (/src/horizon/third_party/patches/wgpu)` was not used in the crate graph
+warning: patch `wgpu-core v30.0.1 (/src/horizon/third_party/patches/wgpu-core)` was not used in the crate graph
+warning: patch `wgpu-core-deps-windows-linux-android v30.0.1 (/src/horizon/third_party/patches/wgpu-core-deps-windows-linux-android)` was not used in the crate graph
+warning: patch `winit v0.30.13 (/src/horizon/third_party/patches/winit)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+     Locking 1 package to highest compatible version
+      Adding libc v0.2.190 (/src/horizon/third_party/patches/libc)
+    Removing libc v0.2.189
+note: pass `--verbose` to see 16 unchanged dependencies behind latest
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-create/src/engine/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+15 ~ create-data = []
+16 + [lints]
+17 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+15 ~ create-data = []
+16 + [lints]
+   |
+warning: `create-engine` (manifest) generated 1 warning
+warning: missing `[lints]` to inherit `[workspace.lints]`
+  --> crates/horizon-create/Cargo.toml
+   = note: `cargo::missing_lints_inheritance` is set to `warn` by default
+help: to inherit `workspace.lints, add:
+   |
+21 ~ create-data = ["create-engine/create-data"]
+22 + [lints]
+23 + workspace = true
+   |
+help: to clarify your intent to not inherit, add:
+   |
+21 ~ create-data = ["create-engine/create-data"]
+22 + [lints]
+   |
+warning: `horizon-create` (manifest) generated 1 warning
+    Updating crates.io index
+warning: patch `polling v3.10.0 (/src/bevy-horizon/patches/polling)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+ Downloading crates ...
+  Downloaded ab_glyph_rasterizer v0.1.10
+  Downloaded ab_glyph v0.2.32
+  Downloaded addr2line v0.26.1
+  Downloaded allocator-api2 v0.2.21
+  Downloaded aes v0.8.4
+  Downloaded ambient-authority v0.0.2
+  Downloaded arrayref v0.3.9
+  Downloaded base64 v0.22.1
+  Downloaded ash v0.38.0+1.3.281
+  Downloaded bit-vec v0.9.1
+  Downloaded block-buffer v0.10.4
+  Downloaded bytemuck_derive v1.12.1
+  Downloaded calloop v0.13.0
+  Downloaded cap-primitives v3.4.6
+  Downloaded cfg-if v1.0.5
+  Downloaded chacha20poly1305 v0.10.1
+  Downloaded cobs v0.3.0
+  Downloaded cpp_demangle v0.5.1
+  Downloaded cranelift-assembler-x64-meta v0.137.1
+  Downloaded cranelift-control v0.137.1
+  Downloaded cranelift-isle v0.137.1
+  Downloaded cranelift-codegen v0.137.1
+  Downloaded crossbeam-utils v0.8.23
+  Downloaded crc32fast v1.5.2
+  Downloaded cursor-icon v1.2.0
+  Downloaded dasp_sample v0.11.0
+  Downloaded dlib v0.5.3
+  Downloaded dpi v0.1.2
+  Downloaded embedded-io v0.6.1
+  Downloaded errno v0.3.14
+  Downloaded fdeflate v0.3.7
+  Downloaded flate2 v1.1.10
+  Downloaded foldhash v0.2.0
+  Downloaded fs-set-times v0.20.3
+  Downloaded futures-core v0.3.34
+  Downloaded futures-task v0.3.34
+  Downloaded gethostname v1.1.0
+  Downloaded half v2.7.1
+  Downloaded glam v0.30.10
+  Downloaded hashbrown v0.17.1
+  Downloaded icu_collections v2.3.0
+  Downloaded hkdf v0.12.4
+  Downloaded icu_provider v2.3.1
+  Downloaded icu_normalizer_data v2.3.0
+  Downloaded idna_adapter v1.2.2
+  Downloaded inotify v0.11.5
+  Downloaded io-extras v0.18.4
+  Downloaded itertools v0.14.0
+  Downloaded khronos-egl v6.0.0
+  Downloaded libloading v0.8.9
+  Downloaded litrs v1.0.0
+  Downloaded linux-raw-sys v0.4.15
+  Downloaded logos-codegen v0.16.1
+  Downloaded logos v0.15.1
+  Downloaded lz4_flex v0.14.0
+  Downloaded memfd v0.6.6
+  Downloaded mimalloc v0.1.52
+  Downloaded miniz_oxide v0.9.1
+  Downloaded naga-types v30.0.1
+  Downloaded num-traits v0.2.19
+  Downloaded once_cell v1.21.4
+  Downloaded os_pipe v1.2.3
+  Downloaded parking_lot_core v0.9.12
+  Downloaded phf v0.11.3
+  Downloaded phf_shared v0.11.3
+  Downloaded poly1305 v0.8.0
+  Downloaded png v0.18.1
+  Downloaded prettyplease v0.2.37
+  Downloaded pp-rs v0.2.1
+  Downloaded prost v0.14.4
+  Downloaded prost-reflect v0.16.5
+  Downloaded protox-parse v0.9.0
+  Downloaded quick-error v2.0.1
+  Downloaded rand v0.8.8
+  Downloaded rayon v1.12.0
+  Downloaded regex v1.13.1
+  Downloaded renderdoc-sys v1.1.0
+  Downloaded rustc-hash v2.1.3
+  Downloaded rustix-linux-procfs v0.1.1
+  Downloaded rustls-webpki v0.103.16
+  Downloaded same-file v1.0.6
+  Downloaded sctk-adwaita v0.10.1
+  Downloaded serde_core v1.0.229
+  Downloaded serde_spanned v1.1.2
+  Downloaded shlex v2.0.1
+  Downloaded siphasher v1.0.4
+  Downloaded smithay-client-toolkit v0.19.2
+  Downloaded spake2 v0.4.0
+  Downloaded static_assertions v1.1.0
+  Downloaded symphonia v0.5.5
+  Downloaded symphonia-format-ogg v0.5.5
+  Downloaded syn v2.0.119
+  Downloaded thiserror v1.0.69
+  Downloaded target-lexicon v0.13.5
+  Downloaded thiserror-impl v2.0.21
+  Downloaded tinystr v0.8.4
+  Downloaded toml_parser v1.1.3+spec-1.1.0
+  Downloaded tracing-core v0.1.36
+  Downloaded twox-hash v2.1.5
+  Downloaded unicode-bidi v0.3.18
+  Downloaded unicode-width v0.2.2
+  Downloaded ureq v2.12.1
+  Downloaded unicode_names2_generator v2.0.0
+  Downloaded uuid v1.28.0
+  Downloaded wasm-encoder v0.261.0
+  Downloaded wasmtime v50.0.1
+  Downloaded wasmtime-internal-core v50.0.1
+  Downloaded wasmtime-internal-jit-debug v50.0.1
+  Downloaded wasmtime-internal-versioned-export-macros v50.0.1
+  Downloaded wayland-csd-frame v0.3.0
+  Downloaded wayland-sys v0.31.11
+  Downloaded wayland-protocols-plasma v0.3.12
+  Downloaded wgpu-naga-bridge v30.0.1
+  Downloaded winresource v0.1.34
+  Downloaded writeable v0.6.4
+  Downloaded x11rb-protocol v0.13.2
+  Downloaded xkeysym v0.2.1
+  Downloaded zerofrom v0.1.8
+  Downloaded yoke-derive v0.8.4
+  Downloaded zerotrie v0.2.5
+  Downloaded zip v9.1.3
+  Downloaded zopfli v0.8.4
+  Downloaded adler2 v2.0.1
+  Downloaded aho-corasick v1.1.5
+  Downloaded anyhow v1.0.104
+  Downloaded as-raw-xcb-connection v1.0.1
+  Downloaded beef v0.5.2
+  Downloaded bitflags v2.13.2
+  Downloaded cap-fs-ext v3.4.6
+  Downloaded byteorder-lite v0.1.0
+  Downloaded cfg_aliases v0.2.2
+  Downloaded cipher v0.4.4
+  Downloaded cpufeatures v0.2.17
+  Downloaded cranelift-bitset v0.137.1
+  Downloaded cranelift-entity v0.137.1
+  Downloaded crypto-common v0.1.7
+  Downloaded cranelift-srcgen v0.137.1
+  Downloaded curve25519-dalek-derive v0.1.1
+  Downloaded document-features v0.2.12
+  Downloaded embedded-io v0.4.0
+  Downloaded fixedbitset v0.5.7
+  Downloaded fallible-iterator v0.3.0
+  Downloaded futures-channel v0.3.34
+  Downloaded form_urlencoded v1.2.2
+  Downloaded futures-util v0.3.34
+  Downloaded gimli v0.33.0
+  Downloaded hashbrown v0.15.5
+  Downloaded hidapi v2.6.7
+  Downloaded icu_locale_core v2.3.0
+  Downloaded icu_properties_data v2.3.0
+  Downloaded image-webp v0.2.4
+  Downloaded inout v0.1.4
+  Downloaded itoa v1.0.18
+  Downloaded leb128fmt v0.1.0
+  Downloaded log v0.4.34
+  Downloaded linux-raw-sys v0.12.1
+  Downloaded logos-derive v0.15.1
+  Downloaded memchr v2.8.3
+  Downloaded minisign-verify v0.3.0
+  Downloaded multiversion_no_op v1.0.0
+  Downloaded object v0.39.1
+  Downloaded ordered-float v5.5.0
+  Downloaded percent-encoding v2.3.2
+  Downloaded polling v3.11.0
+  Downloaded phf_generator v0.11.3
+  Downloaded potential_utf v0.1.6
+  Downloaded proc-macro2 v1.0.107
+  Downloaded prost-derive v0.14.4
+  Downloaded pulley-interpreter v50.0.1
+  Downloaded quote v1.0.47
+  Downloaded rayon-core v1.13.0
+  Downloaded regex-syntax v0.8.11
+  Downloaded rustc_version v0.4.1
+  Downloaded rustls-pki-types v1.15.1
+  Downloaded semver v1.0.28
+  Downloaded scoped-tls v1.0.1
+  Downloaded sha1 v0.10.7
+  Downloaded smol_str v0.2.2
+  Downloaded simdutf8 v0.1.5
+  Downloaded symphonia-codec-vorbis v0.5.5
+  Downloaded stable_deref_trait v1.2.1
+  Downloaded tempfile v3.27.0
+  Downloaded symphonia-utils-xiph v0.5.5
+  Downloaded thiserror-impl v1.0.69
+  Downloaded toml v1.1.6+spec-1.1.0
+  Downloaded tracing v0.1.44
+  Downloaded typed-path v0.13.0
+  Downloaded unicode-width v0.1.14
+  Downloaded universal-hash v0.5.1
+  Downloaded utf8_iter v1.0.4
+  Downloaded wasmtime-internal-component-util v50.0.1
+  Downloaded wasmparser v0.261.0
+  Downloaded wasmtime-internal-jit-icache-coherence v50.0.1
+  Downloaded wayland-client v0.31.15
+  Downloaded wayland-protocols-wlr v0.3.12
+  Downloaded webpki-roots v1.0.10
+  Downloaded wit-parser v0.261.0
+  Downloaded x11rb v0.13.2
+  Downloaded xxhash-rust v0.8.19
+  Downloaded zerocopy-derive v0.8.60
+  Downloaded zerovec v0.11.8
+  Downloaded zmij v1.0.23
+  Downloaded alsa-sys v0.4.0
+  Downloaded aead v0.5.2
+  Downloaded async-trait v0.1.92
+  Downloaded bitflags v1.3.2
+  Downloaded bytes v1.12.1
+  Downloaded codespan-reporting v0.13.1
+  Downloaded cc v1.6.0
+  Downloaded cranelift-bforest v0.137.1
+  Downloaded cranelift-frontend v0.137.1
+  Downloaded crossbeam-epoch v0.9.21
+  Downloaded digest v0.10.7
+  Downloaded either v1.19.0
+  Downloaded foldhash v0.1.5
+  Downloaded fastrand v2.5.0
+  Downloaded futures-io v0.3.34
+  Downloaded gilrs v0.11.2
+  Downloaded hashbrown v0.16.1
+  Downloaded iana-time-zone v0.1.65
+  Downloaded id-arena v2.3.0
+  Downloaded inotify-sys v0.1.8
+  Downloaded jobserver v0.1.35
+  Downloaded logos v0.16.1
+  Downloaded libudev-sys v0.1.4
+  Downloaded maybe-owned v0.3.4
+  Downloaded miniz_oxide v0.8.9
+  Downloaded nom v8.0.0
+  Downloaded phf_codegen v0.11.3
+  Downloaded owned_ttf_parser v0.25.1
+  Downloaded pollster v0.4.0
+  Downloaded prost-types v0.14.4
+  Downloaded presser v0.3.1
+  Downloaded quick-xml v0.41.0
+  Downloaded regalloc2 v0.15.2
+  Downloaded rustc-hash v1.1.0
+  Downloaded serde v1.0.229
+  Downloaded sha2 v0.10.9
+  Downloaded rustversion v1.0.23
+  Downloaded smallvec v1.16.2
+  Downloaded strict-num v0.1.1
+  Downloaded symphonia-metadata v0.5.5
+  Downloaded termcolor v1.4.1
+  Downloaded tree_magic_mini v3.2.2
+  Downloaded tiny-skia-path v0.11.4
+  Downloaded unicode-ident v1.0.26
+  Downloaded unicode_names2 v2.0.0
+  Downloaded version_check v0.9.5
+  Downloaded wasmtime-internal-cranelift v50.0.1
+  Downloaded wayland-backend v0.3.17
+  Downloaded wayland-scanner v0.31.11
+  Downloaded winnow v1.0.4
+  Downloaded xcursor v0.3.11
+  Downloaded zerovec-derive v0.11.6
+  Downloaded zerocopy v0.8.60
+  Downloaded zune-jpeg v0.4.21
+  Downloaded arbitrary v1.5.0
+  Downloaded bit-set v0.10.0
+  Downloaded calloop-wayland-source v0.3.0
+  Downloaded chrono v0.4.45
+  Downloaded cranelift-codegen-meta v0.137.1
+  Downloaded crossbeam-deque v0.8.8
+  Downloaded displaydoc v0.2.7
+  Downloaded equivalent v1.0.2
+  Downloaded framehop v0.16.0
+  Downloaded generic-array v0.14.7
+  Downloaded heck v0.5.0
+  Downloaded icu_properties v2.3.0
+  Downloaded io-lifetimes v2.0.4
+  Downloaded libm v0.2.16
+  Downloaded logos-codegen v0.15.1
+  Downloaded miette-derive v7.6.0
+  Downloaded object v0.40.0
+  Downloaded petgraph v0.8.3
+  Downloaded ppv-lite86 v0.2.21
+  Downloaded postcard v1.1.3
+  Downloaded rustc-demangle v0.1.28
+  Downloaded rand_chacha v0.3.1
+  Downloaded ruzstd v0.9.1
+  Downloaded serde_json v1.0.151
+  Downloaded socket2 v0.6.5
+  Downloaded symphonia-core v0.5.5
+  Downloaded thiserror v2.0.21
+  Downloaded toml_writer v1.1.3+spec-1.1.0
+  Downloaded unicode-xid v0.2.6
+  Downloaded vec_map v0.8.2
+  Downloaded wasmtime-internal-fiber v50.0.1
+  Downloaded wayland-protocols v0.32.13
+  Downloaded wl-clipboard-rs v0.9.4
+  Downloaded yoke v0.8.3
+  Downloaded zlib-rs v0.6.8
+  Downloaded alsa v0.11.0
+  Downloaded bumpalo v3.20.3
+  Downloaded chacha20 v0.9.1
+  Downloaded cranelift-codegen-shared v0.137.1
+  Downloaded curve25519-dalek v4.1.3
+  Downloaded find-msvc-tools v0.1.14
+  Downloaded futures-sink v0.3.34
+  Downloaded hmac v0.12.1
+  Downloaded indexmap v2.14.2
+  Downloaded litemap v0.8.3
+  Downloaded miette v7.6.0
+  Downloaded opaque-debug v0.3.1
+  Downloaded pkg-config v0.3.34
+  Downloaded protox v0.9.1
+  Downloaded scopeguard v1.2.0
+  Downloaded regex-automata v0.4.18
+  Downloaded slab v0.4.12
+  Downloaded syn v3.0.6
+  Downloaded toml_datetime v1.1.1+spec-1.1.0
+  Downloaded untrusted v0.9.0
+  Downloaded wasmtime-environ v50.0.1
+  Downloaded webpki-roots v0.26.11
+  Downloaded xkbcommon-dl v0.4.2
+  Downloaded zune-core v0.4.12
+  Downloaded autocfg v1.5.1
+  Downloaded core_detect v1.0.0
+  Downloaded cty v0.2.2
+  Downloaded fnv v1.0.7
+  Downloaded gpu-allocator v0.28.0
+  Downloaded ipnet v2.12.2
+  Downloaded logos-derive v0.16.1
+  Downloaded parking_lot v0.12.5
+  Downloaded prost-build v0.14.4
+  Downloaded simd-adler32 v0.3.10
+  Downloaded rustix v0.38.44
+  Downloaded synstructure v0.14.0
+  Downloaded typenum v1.20.1
+  Downloaded wasmtime-internal-unwinder v50.0.1
+  Downloaded x11-dl v2.21.0
+  Downloaded ahash v0.8.12
+  Downloaded cap-std v3.4.6
+  Downloaded downcast-rs v1.2.1
+  Downloaded glow v0.17.0
+  Downloaded lazy_static v1.5.1
+  Downloaded nix v0.31.3
+  Downloaded pulley-macros v50.0.1
+  Downloaded serde_derive v1.0.229
+  Downloaded tiny-skia v0.11.4
+  Downloaded wasmprinter v0.261.0
+  Downloaded zerofrom-derive v0.1.8
+  Downloaded bytemuck v1.25.2
+  Downloaded encoding_rs v0.8.42
+  Downloaded idna v1.1.0
+  Downloaded pin-project-lite v0.2.17
+  Downloaded rustls v0.23.46
+  Downloaded ttf-parser v0.25.1
+  Downloaded wgpu-types v30.0.1
+  Downloaded icu_normalizer v2.3.0
+  Downloaded cranelift-assembler-x64 v0.137.1
+  Downloaded profiling v1.0.18
+  Downloaded subtle v2.6.1
+  Downloaded zeroize v1.9.1
+  Downloaded futures v0.3.34
+  Downloaded rand_core v0.6.4
+  Downloaded wayland-cursor v0.31.14
+  Downloaded lock_api v0.4.14
+  Downloaded arrayvec v0.7.8
+  Downloaded multimap v0.10.1
+  Downloaded cranelift-native v0.137.1
+  Downloaded spirv v0.4.0+sdk-1.4.341.0
+  Downloaded url v2.5.8
+warning: patch `arboard v3.6.1 (/src/horizon/third_party/patches/arboard)` was not used in the crate graph
+warning: patch `cpal v0.17.3 (/src/bevy-horizon/patches/cpal)` was not used in the crate graph
+warning: patch `fs4 v1.1.0 (/src/horizon/third_party/patches/fs4)` was not used in the crate graph
+warning: patch `getrandom v0.4.3 (/src/bevy-horizon/patches/getrandom)` was not used in the crate graph
+warning: patch `getrandom v0.2.17 (/src/bevy-horizon/patches/getrandom-0.2)` was not used in the crate graph
+warning: patch `getrandom v0.3.4 (/src/horizon/third_party/patches/getrandom-0.3)` was not used in the crate graph
+warning: patch `if-addrs v0.15.0 (/src/horizon/packaging/switch/stubs/if-addrs)` was not used in the crate graph
+warning: patch `libmimalloc-sys v0.1.49 (/src/horizon/third_party/patches/libmimalloc-sys)` was not used in the crate graph
+warning: patch `memmap2 v0.9.11 (/src/bevy-horizon/patches/memmap2)` was not used in the crate graph
+warning: patch `mio v1.2.4 (/src/horizon/third_party/patches/mio)` was not used in the crate graph
+warning: patch `polling v3.10.0 (/src/bevy-horizon/patches/polling)` was not used in the crate graph
+warning: patch `raw-window-handle v0.6.2 (/src/bevy-horizon/patches/raw-window-handle)` was not used in the crate graph
+warning: patch `ring v0.17.14 (/src/bevy-horizon/patches/ring)` was not used in the crate graph
+warning: patch `rustix v1.1.5 (/src/horizon/third_party/patches/rustix)` was not used in the crate graph
+warning: patch `socket2 v0.5.10 (/src/horizon/third_party/patches/socket2)` was not used in the crate graph
+warning: patch `wgpu v30.0.1 (/src/horizon/third_party/patches/wgpu)` was not used in the crate graph
+warning: patch `wgpu-core v30.0.1 (/src/horizon/third_party/patches/wgpu-core)` was not used in the crate graph
+warning: patch `wgpu-core-deps-windows-linux-android v30.0.1 (/src/horizon/third_party/patches/wgpu-core-deps-windows-linux-android)` was not used in the crate graph
+warning: patch `winit v0.30.13 (/src/horizon/third_party/patches/winit)` was not used in the crate graph
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+ Downloading crates ...
+  Downloaded addr2line v0.27.1
+  Downloaded cfg-if v1.0.4
+  Downloaded getopts v0.2.24
+  Downloaded gimli v0.34.0
+  Downloaded rustc-literal-escaper v0.0.8
+   Compiling compiler_builtins v0.1.160 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/compiler-builtins/compiler-builtins)
+   Compiling core v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core)
+   Compiling libc v0.2.190 (/src/horizon/third_party/patches/libc)
+   Compiling object v0.39.1
+   Compiling std v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std)
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.26
+   Compiling serde_core v1.0.229
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling zmij v1.0.23
+   Compiling generic-array v0.14.7
+   Compiling serde v1.0.229
+   Compiling syn v3.0.6
+   Compiling syn v2.0.119
+   Compiling memchr v2.8.3
+   Compiling semver v1.0.28
+   Compiling anyhow v1.0.104
+   Compiling libm v0.2.16
+   Compiling typenum v1.20.1
+   Compiling serde_json v1.0.151
+   Compiling foldhash v0.2.0
+   Compiling bitflags v2.13.2
+   Compiling zerocopy v0.8.60
+   Compiling hashbrown v0.17.1
+   Compiling equivalent v1.0.2
+   Compiling itoa v1.0.18
+   Compiling winnow v1.0.4
+   Compiling toml_parser v1.1.3+spec-1.1.0
+   Compiling indexmap v2.14.2
+   Compiling serde_derive v1.0.229
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_spanned v1.1.2
+   Compiling toml_datetime v1.1.1+spec-1.1.0
+   Compiling getrandom v0.2.17 (/src/bevy-horizon/patches/getrandom-0.2)
+warning: use of deprecated associated function `core::num::<impl usize>::max_value`: replaced by the `MAX` associated constant on this type
+  --> /src/bevy-horizon/patches/getrandom-0.2/src/use_file.rs:19:33
+   |
+19 | const FD_UNINIT: usize = usize::max_value();
+   |                                 ^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `core::num::<impl usize>::max_value`: replaced by the `MAX` associated constant on this type
+  --> /src/bevy-horizon/patches/getrandom-0.2/src/lazy.rs:29:38
+   |
+29 |     pub const UNINIT: usize = usize::max_value();
+   |                                      ^^^^^^^^^
+
+warning: `getrandom` (lib) generated 2 warnings
+   Compiling toml_writer v1.1.3+spec-1.1.0
+   Compiling prettyplease v0.2.37
+   Compiling rustc-std-workspace-core v1.99.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-core)
+   Compiling alloc v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/alloc)
+   Compiling unwind v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/unwind)
+   Compiling adler2 v2.0.1
+   Compiling cfg-if v1.0.4
+   Compiling rustc-demangle v0.1.28
+   Compiling rustc-literal-escaper v0.0.8
+   Compiling toml v1.1.6+spec-1.1.0
+   Compiling rand_core v0.6.4
+   Compiling ppv-lite86 v0.2.21
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling log v0.4.34
+   Compiling digest v0.10.7
+   Compiling rand_chacha v0.3.1
+   Compiling cpufeatures v0.2.17
+   Compiling siphasher v1.0.4
+   Compiling heck v0.5.0
+   Compiling phf_shared v0.11.3
+   Compiling sha2 v0.10.9
+   Compiling rand v0.8.8
+   Compiling horizon-mod-surface v0.1.0 (/src/horizon/crates/horizon-mod-surface)
+   Compiling rustc-std-workspace-alloc v1.99.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/rustc-std-workspace-alloc)
+   Compiling gimli v0.34.0
+   Compiling addr2line v0.27.1
+   Compiling std_detect v0.1.5 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/std_detect)
+   Compiling miniz_oxide v0.9.1
+   Compiling panic_abort v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_abort)
+   Compiling panic_unwind v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/panic_unwind)
+   Compiling phf_generator v0.11.3
+   Compiling thiserror v2.0.21
+   Compiling phf_codegen v0.11.3
+   Compiling horizon-mod-source v0.1.0 (/src/horizon/crates/horizon-mod-source)
+   Compiling bytemuck_derive v1.12.1
+   Compiling cfg_aliases v0.2.2
+   Compiling unicode_names2_generator v2.0.0
+   Compiling horizon-game-discovery v0.1.0 (/src/horizon/crates/horizon-game-discovery)
+   Compiling unicode_names2 v2.0.0
+   Compiling horizon-mod-point-shape v0.1.0 (/src/horizon/crates/horizon-mod-point-shape)
+   Compiling wasmparser v0.261.0
+   Compiling crc32fast v1.5.2
+   Compiling id-arena v2.3.0
+   Compiling synstructure v0.14.0
+   Compiling find-msvc-tools v0.1.14
+   Compiling shlex v2.0.1
+   Compiling cc v1.6.0
+   Compiling zerofrom-derive v0.1.8
+   Compiling yoke-derive v0.8.4
+   Compiling autocfg v1.5.1
+   Compiling zerovec-derive v0.11.6
+   Compiling proc_macro v0.0.0 (/usr/local/rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/proc_macro)
+   Compiling num-traits v0.2.19
+   Compiling rustc_version v0.4.1
+warning: struct `stat` is never constructed
+   --> third_party/patches/libc/src/unix/newlib/horizon/mod.rs:146:16
+    |
+146 |     pub struct stat {
+    |                ^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `s` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `libc` (lib) generated 1 warning
+   Compiling subtle v2.6.1
+   Compiling simd-adler32 v0.3.10
+   Compiling bytemuck v1.25.2
+   Compiling wit-parser v0.261.0
+   Compiling phf v0.11.3
+   Compiling zlib-rs v0.6.8
+   Compiling horizon-core v0.1.0 (/src/horizon/crates/horizon-core)
+   Compiling stable_deref_trait v1.2.1
+   Compiling zerofrom v0.1.8
+   Compiling once_cell v1.21.4
+   Compiling arrayvec v0.7.8
+   Compiling yoke v0.8.3
+   Compiling smallvec v1.16.2
+   Compiling horizon-mod-api-gen v0.1.0 (/src/horizon/crates/horizon-mod-api-gen)
+   Compiling flate2 v1.1.10
+   Compiling regex-syntax v0.8.11
+   Compiling zerovec v0.11.8
+   Compiling zeroize v1.9.1
+   Compiling displaydoc v0.2.7
+   Compiling getrandom v0.4.3 (/src/bevy-horizon/patches/getrandom)
+   Compiling bumpalo v3.20.3
+   Compiling rustc-hash v1.1.0
+   Compiling zerocopy-derive v0.8.60
+   Compiling zopfli v0.8.4
+   Compiling naga-types v30.0.1
+   Compiling unicode-xid v0.2.6
+   Compiling termcolor v1.4.1
+   Compiling unicode-width v0.2.2
+   Compiling scopeguard v1.2.0
+   Compiling bit-vec v0.9.1
+   Compiling typed-path v0.13.0
+   Compiling naga v30.0.1 (/src/horizon/third_party/naga)
+   Compiling fnv v1.0.7
+   Compiling either v1.19.0
+   Compiling itertools v0.14.0
+   Compiling zip v9.1.3
+   Compiling bit-set v0.10.0
+   Compiling half v2.7.1
+   Compiling codespan-reporting v0.13.1
+   Compiling pp-rs v0.2.1
+   Compiling tinystr v0.8.4
+   Compiling spirv v0.4.0+sdk-1.4.341.0
+   Compiling writeable v0.6.4
+   Compiling litemap v0.8.3
+   Compiling aho-corasick v1.1.5
+   Compiling icu_locale_core v2.3.0
+   Compiling regex-automata v0.4.18
+   Compiling prost-derive v0.14.4
+   Compiling zerotrie v0.2.5
+   Compiling horizon-mod-runtime v0.1.0 (/src/horizon/crates/horizon-mod-runtime)
+   Compiling potential_utf v0.1.6
+   Compiling utf8_iter v1.0.4
+   Compiling libmimalloc-sys v0.1.49 (/src/horizon/third_party/patches/libmimalloc-sys)
+   Compiling icu_normalizer_data v2.3.0
+   Compiling icu_properties_data v2.3.0
+   Compiling icu_collections v2.3.0
+   Compiling icu_provider v2.3.1
+   Compiling horizon-guest-stack v0.1.0 (/src/horizon/crates/horizon-guest-stack)
+warning: constant `REQUIRED` is never used
+   --> crates/horizon-guest-stack/src/lib.rs:322:7
+    |
+322 | const REQUIRED: usize = GUEST_STACK_BYTES + HOST_HEADROOM;
+    |       ^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `horizon-guest-stack` (lib) generated 1 warning
+   Compiling logos-codegen v0.15.1
+   Compiling cty v0.2.2
+   Compiling rustix v1.1.5 (/src/horizon/third_party/patches/rustix)
+   Compiling bytes v1.12.1
+   Compiling prost v0.14.4
+   Compiling errno v0.3.14
+   Compiling raw-window-handle v0.6.2 (/src/bevy-horizon/patches/raw-window-handle)
+   Compiling glam v0.30.10
+   Compiling lazy_static v1.5.1
+   Compiling beef v0.5.2
+   Compiling rustversion v1.0.23
+   Compiling mimalloc v0.1.52
+   Compiling icu_properties v2.3.0
+   Compiling icu_normalizer v2.3.0
+   Compiling prost-types v0.14.4
+   Compiling logos-codegen v0.16.1
+   Compiling horizon-assets v0.1.0 (/src/horizon/crates/horizon-assets)
+   Compiling inout v0.1.4
+   Compiling cobs v0.3.0
+   Compiling libloading v0.8.9
+   Compiling ring v0.17.14 (/src/bevy-horizon/patches/ring)
+   Compiling horizon-mod-api-macros v0.1.0 (/src/horizon/crates/horizon-mod-api-macros)
+   Compiling miette-derive v7.6.0
+   Compiling horizon-world v0.1.0 (/src/horizon/crates/horizon-world)
+   Compiling parking_lot_core v0.9.12
+   Compiling unicode-width v0.1.14
+   Compiling pkg-config v0.3.34
+   Compiling ash v0.38.0+1.3.281
+   Compiling wayland-sys v0.31.11
+   Compiling miette v7.6.0
+   Compiling postcard v1.1.3
+   Compiling cipher v0.4.4
+   Compiling logos-derive v0.16.1
+   Compiling idna_adapter v1.2.2
+   Compiling horizon-threads v0.1.0 (/src/horizon/crates/horizon-threads)
+   Compiling logos-derive v0.15.1
+   Compiling rustls-pki-types v1.15.1
+   Compiling miniz_oxide v0.8.9
+   Compiling fdeflate v0.3.7
+   Compiling static_assertions v1.1.0
+   Compiling lz4_flex v0.14.0
+   Compiling xxhash-rust v0.8.19
+   Compiling allocator-api2 v0.2.21
+   Compiling getrandom v0.3.4 (/src/horizon/third_party/patches/getrandom-0.3)
+   Compiling khronos-egl v6.0.0
+   Compiling foldhash v0.1.5
+   Compiling linux-raw-sys v0.12.1
+   Compiling hashbrown v0.15.5
+   Compiling hashbrown v0.16.1
+   Compiling wgpu-types v30.0.1
+   Compiling png v0.18.1
+   Compiling encoding_rs v0.8.42
+   Compiling logos v0.15.1
+   Compiling idna v1.1.0
+   Compiling logos v0.16.1
+   Compiling dlib v0.5.3
+   Compiling lock_api v0.4.14
+   Compiling untrusted v0.9.0
+   Compiling presser v0.3.1
+   Compiling wgpu-hal v30.0.1 (/src/horizon/third_party/wgpu-hal)
+   Compiling fixedbitset v0.5.7
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling petgraph v0.8.3
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/polyfill/slice/as_chunks.rs:19:44
+   |
+19 | pub fn as_chunks<T, const N: usize>(slice: &[T]) -> (AsChunks<T, N>, &[T]) {
+   |                                            ^^^^      ^^^^^^^^^^^^^^  ^^^^ the same lifetime is elided here
+   |                                            |         |
+   |                                            |         the same lifetime is hidden here
+   |                                            the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+   = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+   |
+19 | pub fn as_chunks<T, const N: usize>(slice: &[T]) -> (AsChunks<'_, T, N>, &[T]) {
+   |                                                               +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/polyfill/slice/as_chunks_mut.rs:18:48
+   |
+18 | pub fn as_chunks_mut<T, const N: usize>(slice: &mut [T]) -> (AsChunksMut<T, N>, &mut [T]) {
+   |                                                ^^^^^^^^      ^^^^^^^^^^^^^^^^^  ^^^^^^^^ the same lifetime is elided here
+   |                                                |             |
+   |                                                |             the same lifetime is hidden here
+   |                                                the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+18 | pub fn as_chunks_mut<T, const N: usize>(slice: &mut [T]) -> (AsChunksMut<'_, T, N>, &mut [T]) {
+   |                                                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/polyfill/slice/as_chunks_mut.rs:60:19
+   |
+60 |     pub fn as_ref(&self) -> AsChunks<T, N> {
+   |                   ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+60 |     pub fn as_ref(&self) -> AsChunks<'_, T, N> {
+   |                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/polyfill/slice/as_chunks_mut.rs:67:47
+   |
+67 |     pub fn chunks_mut<const CHUNK_LEN: usize>(&mut self) -> AsChunksMutChunksMutIter<T, N> {
+   |                                               ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                                               |
+   |                                               the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+67 |     pub fn chunks_mut<const CHUNK_LEN: usize>(&mut self) -> AsChunksMutChunksMutIter<'_, T, N> {
+   |                                                                                      +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> /src/bevy-horizon/patches/ring/src/arithmetic/bigint/modulus.rs:116:27
+    |
+116 |     pub(crate) fn modulus(&self, cpu_features: cpu::Features) -> Modulus<M> {
+    |                           ^^^^^ the lifetime is elided here      ^^^^^^^^^^ the same lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+116 |     pub(crate) fn modulus(&self, cpu_features: cpu::Features) -> Modulus<'_, M> {
+    |                                                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/arithmetic/limbs512/storage.rs:45:9
+   |
+45 |         &mut self,
+   |         ^^^^^^^^^ the lifetime is elided here
+...
+48 |     ) -> Result<AsChunksMut<Limb, LIMBS_PER_CHUNK>, LenMismatchError> {
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     ) -> Result<AsChunksMut<'_, Limb, LIMBS_PER_CHUNK>, LenMismatchError> {
+   |                             +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/pkcs8.rs:56:21
+   |
+56 |     fn alg_id_value(&self) -> untrusted::Input {
+   |                     ^^^^^     ^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                     |
+   |                     the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+56 |     fn alg_id_value(&self) -> untrusted::Input<'_> {
+   |                                               ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/pkcs8.rs:65:22
+   |
+65 |     pub fn curve_oid(&self) -> untrusted::Input {
+   |                      ^^^^^     ^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |                      |
+   |                      the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+65 |     pub fn curve_oid(&self) -> untrusted::Input<'_> {
+   |                                                ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> /src/bevy-horizon/patches/ring/src/rsa/public_modulus.rs:91:25
+   |
+91 |     pub(super) fn value(&self, cpu_features: cpu::Features) -> bigint::Modulus<N> {
+   |                         ^^^^^ the lifetime is elided here      ^^^^^^^^^^^^^^^^^^ the same lifetime is hidden here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+91 |     pub(super) fn value(&self, cpu_features: cpu::Features) -> bigint::Modulus<'_, N> {
+   |                                                                                +++
+
+warning: `ring` (lib) generated 9 warnings (run `cargo fix --lib -p ring` to apply 9 suggestions)
+   Compiling parking_lot v0.12.5
+   Compiling gpu-allocator v0.28.0
+   Compiling protox-parse v0.9.0
+   Compiling prost-reflect v0.16.5
+   Compiling wgpu-naga-bridge v30.0.1
+   Compiling regex v1.13.1
+   Compiling ordered-float v5.5.0
+   Compiling renderdoc-sys v1.1.0
+   Compiling glow v0.17.0
+warning: variants `Missing`, `Enumeration`, `EnumerationLimit`, and `InvalidKey` are never constructed
+   --> crates/horizon-world/src/native_load_context.rs:462:5
+    |
+461 | enum SnapshotError {
+    |      ------------- variants in this enum
+462 |     Missing,
+    |     ^^^^^^^
+463 |     Directory(std::io::Error),
+464 |     Enumeration {
+    |     ^^^^^^^^^^^
+...
+468 |     EnumerationLimit(Vec<OsString>),
+    |     ^^^^^^^^^^^^^^^^
+469 |     InvalidKey {
+    |     ^^^^^^^^^^
+    |
+    = note: `SnapshotError` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `settings_directory` is never used
+   --> crates/horizon-world/src/native_load_context.rs:483:4
+    |
+483 | fn settings_directory<T>(result: std::io::Result<T>) -> Result<T, SnapshotError> {
+    |    ^^^^^^^^^^^^^^^^^^
+
+warning: function `sorted_names` is never used
+   --> crates/horizon-world/src/native_load_context.rs:495:4
+    |
+495 | fn sorted_names(
+    |    ^^^^^^^^^^^^
+
+   Compiling simdutf8 v0.1.5
+   Compiling profiling v1.0.18
+   Compiling percent-encoding v2.3.2
+   Compiling bitflags v1.3.2
+   Compiling multimap v0.10.1
+   Compiling rustls v0.23.46
+   Compiling multiversion_no_op v1.0.0
+   Compiling prost-build v0.14.4
+   Compiling symphonia-core v0.5.5
+   Compiling form_urlencoded v1.2.2
+   Compiling protox v0.9.1
+   Compiling rustls-webpki v0.103.16
+   Compiling webpki-roots v1.0.10
+   Compiling wgpu-core v30.0.1 (/src/horizon/third_party/patches/wgpu-core)
+   Compiling litrs v1.0.0
+   Compiling document-features v0.2.12
+   Compiling webpki-roots v0.26.11
+   Compiling wgpu-core-deps-windows-linux-android v30.0.1 (/src/horizon/third_party/patches/wgpu-core-deps-windows-linux-android)
+   Compiling horizon-perf-format v0.1.0 (/src/horizon/crates/horizon-perf-format)
+   Compiling url v2.5.8
+   Compiling symphonia-metadata v0.5.5
+   Compiling aes v0.8.4
+   Compiling sha1 v0.10.7
+   Compiling socket2 v0.5.10 (/src/horizon/third_party/patches/socket2)
+warning: fields `interval` and `retries` are never read
+   --> third_party/patches/socket2/src/lib.rs:442:5
+    |
+427 | pub struct TcpKeepalive {
+    |            ------------ fields in this struct
+...
+442 |     interval: Option<Duration>,
+    |     ^^^^^^^^
+...
+453 |     retries: Option<u32>,
+    |     ^^^^^^^
+    |
+    = note: `TcpKeepalive` has derived impls for the traits `Clone` and `Debug`, but these are intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `socket2` (lib) generated 1 warning
+   Compiling base64 v0.22.1
+   Compiling wgpu v30.0.1 (/src/horizon/third_party/patches/wgpu)
+   Compiling crossbeam-utils v0.8.23
+   Compiling ureq v2.12.1
+   Compiling horizon-protocol v0.1.0 (/src/horizon/crates/horizon-protocol)
+   Compiling symphonia-utils-xiph v0.5.5
+   Compiling horizon-client-core v0.1.0 (/src/horizon/crates/horizon-client-core)
+   Compiling horizon-shader-api v0.1.0 (/src/horizon/crates/horizon-shader-api)
+   Compiling horizon-mod-vocab v0.1.0 (/src/horizon/crates/horizon-mod-vocab)
+   Compiling horizon-engine-slots v0.1.0 (/src/horizon/crates/horizon-engine-slots)
+   Compiling pin-project-lite v0.2.17
+   Compiling horizon-system v0.1.0 (/src/horizon/crates/horizon-system)
+   Compiling horizon-hooks v0.1.0 (/src/horizon/crates/horizon-hooks)
+   Compiling minisign-verify v0.3.0
+   Compiling tracing-core v0.1.36
+warning: `horizon-world` (lib) generated 3 warnings
+   Compiling winit v0.30.13 (/src/horizon/third_party/patches/winit)
+   Compiling crossbeam-epoch v0.9.21
+   Compiling tracing v0.1.44
+   Compiling cursor-icon v1.2.0
+   Compiling smol_str v0.2.2
+   Compiling dpi v0.1.2
+   Compiling ttf-parser v0.25.1
+   Compiling wgpu_deko3d v0.1.0 (/src/horizon/third_party/wgpu_deko3d)
+   Compiling crossbeam-deque v0.8.8
+   Compiling cpal v0.17.3 (/src/bevy-horizon/patches/cpal)
+warning: associated function `new` is never used
+   --> third_party/patches/winit/src/event.rs:986:19
+    |
+984 | impl InnerSizeWriter {
+    | -------------------- associated function in this implementation
+985 |     #[cfg(not(orbital_platform))]
+986 |     pub(crate) fn new(new_inner_size: Weak<Mutex<PhysicalSize<u32>>>) -> Self {
+    |                   ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `display` is never read
+  --> third_party/patches/winit/src/platform_impl/horizon/event_loop.rs:49:5
+   |
+48 | struct Vsync {
+   |        ----- field in this struct
+49 |     display: ViDisplay,
+   |     ^^^^^^^
+
+warning: method `request_redraw` is never used
+   --> third_party/patches/winit/src/platform_impl/horizon/event_loop.rs:517:19
+    |
+464 | impl ActiveEventLoop {
+    | -------------------- method in this implementation
+...
+517 |     pub(crate) fn request_redraw(&self) {
+    |                   ^^^^^^^^^^^^^^
+
+warning: `winit` (lib) generated 3 warnings
+   Compiling owned_ttf_parser v0.25.1
+   Compiling symphonia-codec-vorbis v0.5.5
+   Compiling symphonia-format-ogg v0.5.5
+   Compiling quick-error v2.0.1
+   Compiling arboard v3.6.1 (/src/horizon/third_party/patches/arboard)
+warning: glob import doesn't reexport anything with visibility `pub` because no imported item is public enough
+  --> third_party/patches/arboard/src/platform/mod.rs:13:9
+   |
+13 | pub use horizon::*;
+   |         ^^^^^^^^^^
+   |
+note: the most public imported item is `pub(crate)`
+  --> third_party/patches/arboard/src/platform/mod.rs:13:9
+   |
+13 | pub use horizon::*;
+   |         ^^^^^^^^^^
+   = help: reduce the glob import's visibility or increase visibility of imported items
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: associated function `unknown` is never used
+  --> third_party/patches/arboard/src/common.rs:93:16
+   |
+92 | impl Error {
+   | ---------- associated function in this implementation
+93 |     pub(crate) fn unknown<M: Into<String>>(message: M) -> Self {
+   |                   ^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `ScopeGuard` is never constructed
+   --> third_party/patches/arboard/src/common.rs:153:19
+    |
+153 | pub(crate) struct ScopeGuard<F: FnOnce()> {
+    |                   ^^^^^^^^^^
+
+warning: associated function `new` is never used
+   --> third_party/patches/arboard/src/common.rs:160:16
+    |
+158 | impl<F: FnOnce()> ScopeGuard<F> {
+    | ------------------------------- associated function in this implementation
+159 |     #[cfg_attr(all(windows, not(feature = "image-data")), allow(dead_code))]
+160 |     pub(crate) fn new(callback: F) -> Self {
+    |                   ^^^
+
+warning: trait `Sealed` is never used
+   --> third_party/patches/arboard/src/common.rs:176:12
+    |
+176 |     pub trait Sealed {}
+    |               ^^^^^^
+
+warning: unreachable `pub` item
+   --> third_party/patches/arboard/src/common.rs:176:2
+    |
+176 |     pub trait Sealed {}
+    |     ---^^^^^^^^^^^^^
+    |     |
+    |     help: consider restricting its visibility: `pub(crate)`
+    |
+    = help: or consider exporting it for use by other crates
+note: the lint level is defined here
+   --> third_party/patches/arboard/src/lib.rs:10:9
+    |
+ 10 | #![warn(unreachable_pub)]
+    |         ^^^^^^^^^^^^^^^
+
+warning: unreachable `pub` item
+  --> third_party/patches/arboard/src/platform/mod.rs:13:9
+   |
+13 | pub use horizon::*;
+   | ---     ^^^^^^^
+   | |
+   | help: consider restricting its visibility: `pub(crate)`
+   |
+   = help: or consider exporting it for use by other crates
+
+warning: `arboard` (lib) generated 7 warnings (run `cargo fix --lib -p arboard` to apply 2 suggestions)
+   Compiling zune-core v0.4.12
+   Compiling iana-time-zone v0.1.65
+   Compiling ab_glyph_rasterizer v0.1.10
+   Compiling byteorder-lite v0.1.0
+   Compiling dasp_sample v0.11.0
+   Compiling horizon-addresses v0.1.0 (/src/horizon/crates/horizon-addresses)
+   Compiling rayon-core v1.13.0
+   Compiling image-webp v0.2.4
+   Compiling ab_glyph v0.2.32
+   Compiling chrono v0.4.45
+   Compiling zune-jpeg v0.4.21
+   Compiling symphonia v0.5.5
+   Compiling horizon-optifine v0.1.0 (/src/horizon/crates/horizon-optifine)
+   Compiling horizon-polytone v0.1.0 (/src/horizon/crates/horizon-polytone)
+   Compiling horizon-hdr v0.1.0 (/src/horizon/crates/horizon-hdr)
+   Compiling horizon-bench v0.1.0 (/src/horizon/crates/horizon-bench)
+   Compiling horizon-shaders v0.1.0 (/src/horizon/crates/horizon-shaders)
+   Compiling horizon-narrator v0.1.0 (/src/horizon/crates/horizon-narrator)
+   Compiling twox-hash v2.1.5
+   Compiling pollster v0.4.0
+   Compiling uuid v1.28.0
+   Compiling unicode-bidi v0.3.18
+   Compiling horizon-java-properties v0.1.0 (/src/horizon/crates/horizon-java-properties)
+   Compiling gilrs v0.11.2
+   Compiling horizon-nx v0.1.0 (/src/horizon/crates/horizon-nx)
+   Compiling horizon-server-files v0.1.0 (/src/horizon/crates/horizon-server-files)
+   Compiling gilrs-core v0.6.8 (/src/horizon/third_party/gilrs-core)
+   Compiling ruzstd v0.9.1
+   Compiling horizon-platform v0.1.0 (/src/horizon/crates/horizon-platform)
+   Compiling horizon-mod-api v0.1.0 (/src/horizon/crates/horizon-mod-api)
+   Compiling curve25519-dalek v4.1.3
+   Compiling vec_map v0.8.2
+   Compiling horizon-client-lib v0.1.0 (/src/horizon/crates/horizon-client-lib)
+   Compiling winresource v0.1.34
+   Compiling rayon v1.12.0
+   Compiling horizon-telemetry v0.1.0 (/src/horizon/crates/horizon-telemetry)
+   Compiling horizon-mod-package v0.1.0 (/src/horizon/crates/horizon-mod-package)
+   Compiling horizon-items v0.1.0 (/src/horizon/crates/horizon-items)
+   Compiling horizon-client-input v0.1.0 (/src/horizon/crates/horizon-client-input)
+   Compiling horizon-command v0.1.0 (/src/horizon/crates/horizon-command)
+   Compiling horizon-client-render v0.1.0 (/src/horizon/crates/horizon-client-render)
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/horizon-nx/src/shutdown.rs:31:14
+   |
+31 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+   |              ^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+help: replace the use of the deprecated method
+   |
+31 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+31 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+   |
+
+warning: use of deprecated method `std::sync::atomic::Atomic::<usize>::fetch_update`: renamed to `try_update` for consistency
+  --> crates/horizon-nx/src/shutdown.rs:89:14
+   |
+89 |             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+   |              ^^^^^^^^^^^^
+   |
+help: replace the use of the deprecated method
+   |
+89 -             .fetch_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+89 +             .try_update(Ordering::AcqRel, Ordering::Acquire, |state| {
+   |
+
+warning: unused import: `OnceLock`
+ --> crates/horizon-client-render/src/auth.rs:8:24
+  |
+8 |     sync::{Arc, Mutex, OnceLock},
+  |                        ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: fields `gpu` and `gpu_frame` are never read
+   --> crates/horizon-nx/src/lifecycle.rs:622:9
+    |
+615 |     struct Beat {
+    |            ---- fields in this struct
+...
+622 |         gpu: [u64; 8],
+    |         ^^^
+623 |         gpu_frame: u64,
+    |         ^^^^^^^^^
+    |
+    = note: `Beat` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `horizon-nx` (lib) generated 3 warnings (run `cargo fix --lib -p horizon-nx` to apply 2 suggestions)
+   Compiling horizon-anticheat v0.1.0 (/src/horizon/crates/horizon-anticheat)
+warning: overflow evaluating the requirement `NativePack: Send`
+  --> crates/horizon-client-render/src/gfx/native_executor.rs:13:27
+   |
+13 | impl ExternalPipeline for NativePack {
+   |                           ^^^^^^^^^^
+   |
+   = note: which requires `std::option::Option<PassTiming>: Send`
+   = note: which requires `PassTiming: Send`
+   = note: which requires `std::option::Option<(TextureFormat, wgpu::RenderPipeline)>: Send`
+   = note: which requires `(TextureFormat, wgpu::RenderPipeline): Send`
+   = note: which requires `wgpu::RenderPipeline: Send`
+   = note: which requires `wgpu::dispatch::DispatchRenderPipeline: Send`
+   = note: which requires `std::sync::Arc<wgpu::backend::wgpu_core::CoreRenderPipeline>: Send`
+   = note: which requires `wgpu::backend::wgpu_core::CoreRenderPipeline: Send`
+   = note: which requires `wgpu::backend::wgpu_core::ContextWgpuCore: Send`
+   = note: which requires `std::sync::Arc<wgpu::wgpu_core::global::Global>: Send`
+   = note: which requires `wgpu::wgpu_core::global::Global: Send`
+   = note: which requires `Hub: Send`
+   = note: which requires `wgpu::wgpu_core::registry::Registry<std::sync::Arc<lock_api::mutex::Mutex<parking_lot::raw_mutex::RawMutex, wgpu::wgpu_core::command::ComputePass>>>: Send`
+   = note: which requires `wgc::lock::vanilla::RwLock<wgpu::wgpu_core::storage::Storage<std::sync::Arc<lock_api::mutex::Mutex<parking_lot::raw_mutex::RawMutex, wgpu::wgpu_core::command::ComputePass>>>>: Send`
+   = note: which requires `lock_api::rwlock::RwLock<parking_lot::raw_rwlock::RawRwLock, wgpu::wgpu_core::storage::Storage<std::sync::Arc<lock_api::mutex::Mutex<parking_lot::raw_mutex::RawMutex, wgpu::wgpu_core::command::ComputePass>>>>: Send`
+   = note: and so on...
+   = help: consider adding a manual `impl` of auto traits like `Send` for intermediate types, if auto traits are involved
+   = help: or consider increasing the recursion limit by adding a `#![recursion_limit = "256"]` attribute to your crate (`horizon_client_render`)
+   = note: this lint is attached to the whole crate and can't be disabled on a per-function basis
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: for more information, see issue #159228 <https://github.com/rust-lang/rust/issues/159228>
+   = note: `#[warn(recursion_depth_exceeding_limit)]` (part of `#[warn(future_incompatible)]`) on by default
+
+warning: use of deprecated method `cpal::traits::DeviceTrait::name`: Use `description()` for comprehensive device information including name, manufacturer, and device type. Use `id()` for a unique, stable device identifier that persists across reboots and reconnections.
+    --> crates/horizon-client-render/src/audio.rs:1582:32
+     |
+1582 |         m.device_name = device.name().unwrap_or_default();
+     |                                ^^^^
+     |
+     = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated method `cpal::traits::DeviceTrait::name`: Use `description()` for comprehensive device information including name, manufacturer, and device type. Use `id()` for a unique, stable device identifier that persists across reboots and reconnections.
+    --> crates/horizon-client-render/src/audio.rs:1597:23
+     |
+1597 |     let name = device.name().unwrap_or_else(|_| "unnamed device".into());
+     |                       ^^^^
+
+warning: use of deprecated method `cpal::traits::DeviceTrait::name`: Use `description()` for comprehensive device information including name, manufacturer, and device type. Use `id()` for a unique, stable device identifier that persists across reboots and reconnections.
+    --> crates/horizon-client-render/src/audio.rs:1623:25
+     |
+1623 |         .and_then(|d| d.name().ok())
+     |                         ^^^^
+
+warning: use of deprecated method `cpal::traits::DeviceTrait::name`: Use `description()` for comprehensive device information including name, manufacturer, and device type. Use `id()` for a unique, stable device identifier that persists across reboots and reconnections.
+    --> crates/horizon-client-render/src/audio.rs:1758:38
+     |
+1758 |             if let Ok(name) = device.name()
+     |                                      ^^^^
+
+warning: use of deprecated method `cpal::traits::DeviceTrait::name`: Use `description()` for comprehensive device information including name, manufacturer, and device type. Use `id()` for a unique, stable device identifier that persists across reboots and reconnections.
+    --> crates/horizon-client-render/src/audio.rs:1896:35
+     |
+1896 |                 let name = device.name().unwrap_or_else(|_| "unnamed device".into());
+     |                                   ^^^^
+
+   Compiling fs4 v1.1.0 (/src/horizon/third_party/patches/fs4)
+warning: unused import: `std::os::unix::io::AsRawFd`
+ --> third_party/patches/fs4/src/unix/sync_impl/std_impl.rs:3:5
+  |
+3 | use std::os::unix::io::AsRawFd;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `fs4` (lib) generated 1 warning (run `cargo fix --lib -p fs4` to apply 1 suggestion)
+   Compiling hmac v0.12.1
+   Compiling universal-hash v0.5.1
+   Compiling horizon-mcp v0.1.0 (/src/horizon/crates/horizon-mcp)
+   Compiling mio v1.2.4 (/src/horizon/third_party/patches/mio)
+   Compiling opaque-debug v0.3.1
+   Compiling same-file v1.0.6
+   Compiling poly1305 v0.8.0
+   Compiling hkdf v0.12.4
+   Compiling chacha20 v0.9.1
+   Compiling aead v0.5.2
+   Compiling chacha20poly1305 v0.10.1
+   Compiling spake2 v0.4.0
+   Compiling horizon-client v0.1.0 (/src/horizon/crates/horizon-client)
+   Compiling horizon-mod-points v0.1.0 (/src/horizon/crates/horizon-mod-points)
+   Compiling horizon-mod-render v0.1.0 (/src/horizon/crates/horizon-mod-render)
+   Compiling socket2 v0.6.5
+   Compiling if-addrs v0.15.0 (/src/horizon/packaging/switch/stubs/if-addrs)
+   Compiling horizon-friends v0.1.0 (/src/horizon/crates/horizon-friends)
+   Compiling horizon-chat-filter v0.1.0 (/src/horizon/crates/horizon-chat-filter)
+   Compiling horizon-cosmetics v0.1.0 (/src/horizon/crates/horizon-cosmetics)
+   Compiling horizon-dualsense v0.1.0 (/src/horizon/crates/horizon-dualsense)
+   Compiling horizon-theme v0.1.0 (/src/horizon/crates/horizon-theme)
+   Compiling horizon-mod-host v0.1.0 (/src/horizon/crates/horizon-mod-host)
+   Compiling horizon-game v0.1.0 (/src/horizon/crates/horizon-game)
+   Compiling create-engine v0.1.0 (/src/horizon/crates/horizon-create/src/engine)
+   Compiling horizon-create v6.0.11 (/src/horizon/crates/horizon-create)
+warning: unused import: `MenuPart`
+  --> crates/horizon-create/src/glue/blocks.rs:22:22
+   |
+22 |     MenuClosedEvent, MenuPart, PlayerRef, Registrar, RegistrationContext, ServerHost, SoundSource,
+   |                      ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `super::processing::TOOLBOX_TYPE`
+  --> crates/horizon-create/src/glue/blocks.rs:26:5
+   |
+26 | use super::processing::TOOLBOX_TYPE;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `FrictionEvent`
+  --> crates/horizon-create/src/glue/copycat/parts.rs:18:38
+   |
+18 |     ClientHost, Compound, Direction, FrictionEvent, Hand, HostBlockStates, HostSide,
+   |                                      ^^^^^^^^^^^^^
+
+warning: unused import: `super::states`
+  --> crates/horizon-create/src/glue/entity_data.rs:15:5
+   |
+15 | use super::states;
+   |     ^^^^^^^^^^^^^
+
+warning: unused import: `mod_api::HostTransaction`
+  --> crates/horizon-create/src/glue/items/filters.rs:42:5
+   |
+42 | use mod_api::HostTransaction;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Text`
+  --> crates/horizon-create/src/glue/items/filters.rs:47:23
+   |
+47 |     SoundSource, Tag, Text, UseItemEvent, UseOnEvent,
+   |                       ^^^^
+
+warning: unused import: `HostBlockStates`
+  --> crates/horizon-create/src/glue/items/sandpaper.rs:21:41
+   |
+21 |     BlockState, ClientHost, Hand, Host, HostBlockStates, HostSide, InteractionResult, ItemPart,
+   |                                         ^^^^^^^^^^^^^^^
+
+warning: unnecessary parentheses around method argument
+   --> crates/horizon-create/src/glue/kinetics.rs:238:17
+    |
+238 |                 (flags.bits() & mod_api::BlockUpdateFlags::KNOWN_SHAPE.bits() != 0),
+    |                 ^                                                                 ^
+    |
+    = note: `#[warn(unused_parens)]` (part of `#[warn(unused)]`) on by default
+help: remove these parentheses
+    |
+238 -                 (flags.bits() & mod_api::BlockUpdateFlags::KNOWN_SHAPE.bits() != 0),
+238 +                 flags.bits() & mod_api::BlockUpdateFlags::KNOWN_SHAPE.bits() != 0,
+    |
+
+warning: unused import: `ParticleProvider`
+  --> crates/horizon-create/src/glue/processing/air.rs:15:60
+   |
+15 |     ClientHost, ModParticle, ParticleKey, ParticleOptions, ParticleProvider, Registrar, SoundPlay,
+   |                                                            ^^^^^^^^^^^^^^^^
+
+warning: unused import: `MenuPart`
+  --> crates/horizon-create/src/glue/schematics/mod.rs:74:87
+   |
+74 |     Host, HostBlockStates, HostTransaction, ITEMS, ItemPart, ItemResource, ItemStack, MenuPart,
+   |                                                                                       ^^^^^^^^
+
+warning: unused import: `Arc`
+  --> crates/horizon-create/src/glue/schematics/mod.rs:80:17
+   |
+80 | use std::sync::{Arc, OnceLock};
+   |                 ^^^
+
+warning: unused import: `ParticleProvider`
+  --> crates/horizon-create/src/glue/sources/indicators.rs:17:15
+   |
+17 | use mod_api::{ParticleProvider, Registrar};
+   |               ^^^^^^^^^^^^^^^^
+
+warning: unused import: `std::sync::Arc`
+  --> crates/horizon-create/src/glue/sources/mod.rs:26:5
+   |
+26 | use std::sync::Arc;
+   |     ^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/advancements.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedStack`
+  --> crates/horizon-create/src/glue/advancements.rs:20:5
+   |
+20 | use crate::glue::owned::OwnedStack as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/contraptions/actors.rs:19:5
+   |
+19 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/contraptions/colliders.rs:20:5
+   |
+20 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/contraptions/controller.rs:23:5
+   |
+23 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/contraptions/seats.rs:24:5
+   |
+24 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/schematics/mod.rs:59:5
+   |
+59 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/trains/tracks.rs:30:5
+   |
+30 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/copycat/parts.rs:12:5
+   |
+12 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/decor/clicks.rs:16:5
+   |
+16 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/decor/clicks.rs:15:5
+   |
+15 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+ --> crates/horizon-create/src/glue/decor/items.rs:9:5
+  |
+9 | use crate::glue::owned::LevelLists as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/decor/ladders.rs:11:5
+   |
+11 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/decor/souls.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `ParticleProvider`
+  --> crates/horizon-create/src/glue/decor/souls.rs:22:77
+   |
+22 |     BlockFace, Hand, LightLayer, ModParticle, ParticleKey, ParticleOptions, ParticleProvider,
+   |                                                                             ^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/trains/schedule_screen.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/trains/riding.rs:12:5
+   |
+12 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/display/clipboard.rs:16:5
+   |
+16 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/equipment.rs:36:5
+   |
+36 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/trains/controls.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `BlockPart`
+  --> crates/horizon-create/src/glue/equipment.rs:43:61
+   |
+43 |     AttributeModifier, AttributeOperation, BlockDropsEvent, BlockPart, BreakBlockEvent, Compound,
+   |                                                             ^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/fluids/open_end.rs:10:5
+   |
+10 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/trains/carts.rs:37:5
+   |
+37 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+ --> crates/horizon-create/src/glue/interaction/hud.rs:7:5
+  |
+7 | use crate::glue::owned::OwnedEquipment as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/trains/carts.rs:36:5
+   |
+36 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/interaction/placement.rs:18:5
+   |
+18 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/trains/carts.rs:38:5
+   |
+38 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/items/controller_screen.rs:20:5
+   |
+20 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/items/controller_screen.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/items/filter_screen.rs:13:5
+   |
+13 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedPlace`
+  --> crates/horizon-create/src/glue/items/filters.rs:35:5
+   |
+35 | use crate::glue::owned::OwnedPlace as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/items/filters.rs:34:5
+   |
+34 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/trains/actors.rs:13:5
+   |
+13 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/items/potato.rs:18:5
+   |
+18 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/items/potato.rs:17:5
+   |
+17 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedStack`
+  --> crates/horizon-create/src/glue/items/sandpaper.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedStack as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/items/sandpaper.rs:18:5
+   |
+18 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/items/symmetry.rs:24:5
+   |
+24 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/items/symmetry.rs:23:5
+   |
+23 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+ --> crates/horizon-create/src/glue/items/tooltip.rs:9:5
+  |
+9 | use crate::glue::owned::OwnedEquipment as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/items/worldshaper.rs:16:5
+   |
+16 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/items/mod.rs:50:5
+   |
+50 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/items/mod.rs:51:5
+   |
+51 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/shop.rs:25:5
+   |
+25 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/logistics/arms.rs:33:5
+   |
+33 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/logistics/belt.rs:18:5
+   |
+18 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/logistics/belt.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedStack`
+  --> crates/horizon-create/src/glue/logistics/chute.rs:12:5
+   |
+12 | use crate::glue::owned::OwnedStack as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/logistics/depot.rs:11:5
+   |
+11 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedStack`
+  --> crates/horizon-create/src/glue/logistics/funnel.rs:11:5
+   |
+11 | use crate::glue::owned::OwnedStack as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/requester.rs:12:5
+   |
+12 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+ --> crates/horizon-create/src/glue/logistics/items.rs:8:5
+  |
+8 | use crate::glue::owned::LevelLists as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/stock/package_filter.rs:14:5
+   |
+14 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/logistics/slicer.rs:11:5
+   |
+11 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/keeper.rs:31:5
+   |
+31 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/package_filter.rs:15:5
+   |
+15 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/schematics/quill.rs:14:5
+   |
+14 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/stock/keeper.rs:30:5
+   |
+30 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/gauge_screen.rs:21:5
+   |
+21 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/packages/port_screen.rs:14:5
+   |
+14 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/packages/mod.rs:44:5
+   |
+44 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/stock/categories.rs:19:5
+   |
+19 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/schematics/mod.rs:60:5
+   |
+60 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+ --> crates/horizon-create/src/glue/processing/crusher.rs:8:5
+  |
+8 | use crate::glue::owned::LevelLists as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/processing/deployer.rs:22:5
+   |
+22 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/processing/fan.rs:16:5
+   |
+16 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/sources/mod.rs:16:5
+   |
+16 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+ --> crates/horizon-create/src/glue/processing/stacks.rs:6:5
+  |
+6 | use crate::glue::owned::OwnedInventory as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+ --> crates/horizon-create/src/glue/processing/stacks.rs:5:5
+  |
+5 | use crate::glue::owned::LevelLists as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedStack`
+ --> crates/horizon-create/src/glue/processing/stacks.rs:7:5
+  |
+7 | use crate::glue::owned::OwnedStack as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/schematics/tools.rs:27:5
+   |
+27 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/processing/toolbelt.rs:37:5
+   |
+37 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+  --> crates/horizon-create/src/glue/processing/toolbelt.rs:35:5
+   |
+35 | use crate::glue::owned::LevelLists as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedEquipment`
+  --> crates/horizon-create/src/glue/processing/toolbelt.rs:36:5
+   |
+36 | use crate::glue::owned::OwnedEquipment as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::LevelLists`
+ --> crates/horizon-create/src/glue/server.rs:8:5
+  |
+8 | use crate::glue::owned::LevelLists as _;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `crate::glue::owned::OwnedInventory`
+  --> crates/horizon-create/src/glue/redstone/clipboard_values.rs:29:5
+   |
+29 | use crate::glue::owned::OwnedInventory as _;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused variable: `half`
+   --> crates/horizon-create/src/glue/decor/souls.rs:345:21
+    |
+345 |                 let half = std::f32::consts::FRAC_PI_4;
+    |                     ^^^^ help: if this is intentional, prefix it with an underscore: `_half`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+   --> crates/horizon-create/src/glue/equipment.rs:640:21
+    |
+640 |         if let Some(mut drop) = found.and_then(|i| event.drops.get_mut(i))
+    |                     ----^^^^
+    |                     |
+    |                     help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates/horizon-create/src/glue/processing/deployer.rs:1016:9
+     |
+1016 |     let mut setup = PlayerActionSetup::new(stack, eye, yaw, pitch, false);
+     |         ----^^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `I_TOOLBOX` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:854:7
+    |
+854 | const I_TOOLBOX: [f32; 2] = [176.0, 48.0];
+    |       ^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: constant `I_CONFIRM` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:855:7
+    |
+855 | const I_CONFIRM: [f32; 2] = [0.0, 16.0];
+    |       ^^^^^^^^^
+
+warning: constant `TOOLBOX_DEPOSIT` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:857:7
+    |
+857 | const TOOLBOX_DEPOSIT: [f32; 2] = [111.0, 69.0];
+    |       ^^^^^^^^^^^^^^^
+
+warning: constant `TOOLBOX_DEPOSIT_BUTTON` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:858:7
+    |
+858 | const TOOLBOX_DEPOSIT_BUTTON: i32 = 0;
+    |       ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `TOOLBOX_CONFIRM_BUTTON` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:859:7
+    |
+859 | const TOOLBOX_CONFIRM_BUTTON: i32 = 1;
+    |       ^^^^^^^^^^^^^^^^^^^^^^
+
+warning: function `toolbox_block` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:862:4
+    |
+862 | fn toolbox_block(block: &str) -> Option<Block> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `on_button` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:870:4
+    |
+870 | fn on_button(button: [f32; 2], at: [f32; 2]) -> bool {
+    |    ^^^^^^^^^
+
+warning: function `toolbox_confirm` is never used
+   --> crates/horizon-create/src/glue/blocks.rs:875:4
+    |
+875 | fn toolbox_confirm() -> [f32; 2] {
+    |    ^^^^^^^^^^^^^^^
+
+warning: fields `category` and `display_name` are never read
+   --> crates/horizon-create/src/glue/compat.rs:115:9
+    |
+113 | pub struct CreativeModeTabInfo {
+    |            ------------------- fields in this struct
+114 |     pub id: String,
+115 |     pub category: bool,
+    |         ^^^^^^^^
+116 |     pub display_name: mod_api::Text,
+    |         ^^^^^^^^^^^^
+
+warning: variants `Exposed`, `Weathered`, and `Oxidized` are never constructed
+   --> crates/horizon-create/src/glue/compat.rs:378:5
+    |
+376 | pub enum WeatheringAge {
+    |          ------------- variants in this enum
+377 |     Unaffected,
+378 |     Exposed,
+    |     ^^^^^^^
+379 |     Weathered,
+    |     ^^^^^^^^^
+380 |     Oxidized,
+    |     ^^^^^^^^
+    |
+    = note: `WeatheringAge` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: field `rotation` is never read
+   --> crates/horizon-create/src/glue/compat.rs:399:13
+    |
+397 |     pub struct Collider {
+    |                -------- field in this struct
+398 |         pub boxes: Vec<ColliderBox>,
+399 |         pub rotation: [f32; 4],
+    |             ^^^^^^^^
+    |
+    = note: `Collider` has derived impls for the traits `Debug` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: fields `collision` and `outline` are never read
+   --> crates/horizon-create/src/glue/compat.rs:410:13
+    |
+409 |     pub struct BlockEntityShapes {
+    |                ----------------- fields in this struct
+410 |         pub collision: Vec<[f64; 6]>,
+    |             ^^^^^^^^^
+411 |         pub outline: Vec<[f64; 6]>,
+    |             ^^^^^^^
+
+warning: constant `SAVED_KEYS` is never used
+   --> crates/horizon-create/src/glue/contraptions/mod.rs:157:7
+    |
+157 | const SAVED_KEYS: [&str; 7] = [
+    |       ^^^^^^^^^^
+
+warning: function `material` is never used
+  --> crates/horizon-create/src/glue/copycat/shown.rs:44:15
+   |
+44 | pub(super) fn material(server: bool, pos: [i32; 3]) -> Option<BlockState> {
+   |               ^^^^^^^^
+
+warning: function `saved_keys` is never used
+  --> crates/horizon-create/src/glue/decor/saved.rs:20:15
+   |
+20 | pub(super) fn saved_keys(block: Block) -> &'static [&'static str] {
+   |               ^^^^^^^^^^
+
+warning: function `keys` is never used
+   --> crates/horizon-create/src/glue/entity_data.rs:151:4
+    |
+151 | fn keys<'a>(
+    |    ^^^^
+
+warning: function `own_fields` is never used
+   --> crates/horizon-create/src/glue/entity_data.rs:161:4
+    |
+161 | fn own_fields(systems: &[&dyn Subsystem], block: Block, tag: &Compound) -> Compound {
+    |    ^^^^^^^^^^
+
+warning: function `loaded` is never used
+   --> crates/horizon-create/src/glue/entity_data.rs:212:4
+    |
+212 | fn loaded(
+    |    ^^^^^^
+
+warning: function `write_record` is never used
+   --> crates/horizon-create/src/glue/entity_data.rs:235:4
+    |
+235 | fn write_record(
+    |    ^^^^^^^^^^^^
+
+warning: function `patch` is never used
+   --> crates/horizon-create/src/glue/entity_data.rs:266:8
+    |
+266 | pub fn patch(fields: &mut Compound, outer: &str, inner: &str, value: Tag) {
+    |        ^^^^^
+
+warning: constant `ENTITY_RANGE_BOUNDS` is never used
+  --> crates/horizon-create/src/glue/equipment.rs:71:7
+   |
+71 | const ENTITY_RANGE_BOUNDS: (f64, f64) = (0.0, 64.0);
+   |       ^^^^^^^^^^^^^^^^^^^
+
+warning: function `entity_range_without_grip` is never used
+    --> crates/horizon-create/src/glue/equipment.rs:1126:4
+     |
+1126 | fn entity_range_without_grip(base: f64, modifiers: &[AttributeModifier]) -> Option<f64> {
+     |    ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: constant `GRIP_POSE` is never used
+    --> crates/horizon-create/src/glue/equipment.rs:1861:18
+     |
+1861 | pub(crate) const GRIP_POSE: &str = "create:extendo_grip_pose";
+     |                  ^^^^^^^^^
+
+warning: constant `GRIP_COG_STEPS` is never used
+    --> crates/horizon-create/src/glue/equipment.rs:1863:7
+     |
+1863 | const GRIP_COG_STEPS: i64 = 10;
+     |       ^^^^^^^^^^^^^^
+
+warning: constant `GRIP_SWING_STEPS` is never used
+    --> crates/horizon-create/src/glue/equipment.rs:1864:7
+     |
+1864 | const GRIP_SWING_STEPS: f32 = 8.0;
+     |       ^^^^^^^^^^^^^^^^
+
+warning: constant `CONNECTIONS` is never used
+  --> crates/horizon-create/src/glue/fluids/saved.rs:22:7
+   |
+22 | const CONNECTIONS: [&str; 2] = ["Connections", "ConnectionFluids"];
+   |       ^^^^^^^^^^^
+
+warning: function `live_fields` is never used
+  --> crates/horizon-create/src/glue/fluids/saved.rs:25:15
+   |
+25 | pub(super) fn live_fields(dim: usize, pos: [i32; 3], block: Block, fields: &mut Compound) {
+   |               ^^^^^^^^^^^
+
+warning: function `saved_keys` is never used
+  --> crates/horizon-create/src/glue/fluids/saved.rs:36:15
+   |
+36 | pub(super) fn saved_keys(block: Block) -> &'static [&'static str] {
+   |               ^^^^^^^^^^
+
+warning: constant `LIST_SLOTS` is never used
+  --> crates/horizon-create/src/glue/items/filter_screen.rs:29:18
+   |
+29 | pub(crate) const LIST_SLOTS: usize = 18;
+   |                  ^^^^^^^^^^
+
+warning: methods `u16` and `line` are never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:92:8
+    |
+ 88 | impl Writer {
+    | ----------- methods in this implementation
+...
+ 92 |     fn u16(&mut self, v: u16) {
+    |        ^^^
+...
+112 |     fn line(&mut self, l: &AttrLine) {
+    |        ^^^^
+
+warning: associated items `encode` and `decode` are never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:164:19
+    |
+163 | impl Opened {
+    | ----------- associated items in this implementation
+164 |     pub(crate) fn encode(&self) -> Vec<u8> {
+    |                   ^^^^^^
+...
+177 |     pub(crate) fn decode(data: &[u8]) -> Option<Opened> {
+    |                   ^^^^^^
+
+warning: method `encode` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:229:19
+    |
+228 | impl ToClient {
+    | ------------- method in this implementation
+229 |     pub(crate) fn encode(&self) -> Vec<u8> {
+    |                   ^^^^^^
+
+warning: fields `attribute`, `deny`, `respect`, and `mode` are never read
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:292:5
+    |
+291 | struct Open {
+    |        ---- fields in this struct
+292 |     attribute: bool,
+    |     ^^^^^^^^^
+293 |     deny: bool,
+    |     ^^^^
+294 |     respect: bool,
+    |     ^^^^^^^
+295 |     mode: u8,
+    |     ^^^^
+
+warning: method `may_add` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:312:8
+    |
+306 | impl Open {
+    | --------- method in this implementation
+...
+312 |     fn may_add(&self) -> bool {
+    |        ^^^^^^^
+
+warning: function `later` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:367:4
+    |
+367 | fn later(message: ToServer) {
+    |    ^^^^^
+
+warning: function `main_hand` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:371:4
+    |
+371 | fn main_hand(host: &dyn ClientHost) -> Option<ItemStack> {
+    |    ^^^^^^^^^
+
+warning: function `menu_slot` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:377:4
+    |
+377 | fn menu_slot(host: &dyn ClientHost, slot: usize) -> Option<ItemStack> {
+    |    ^^^^^^^^^
+
+warning: function `press` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:557:4
+    |
+557 | fn press(o: &mut Open, b: Button) {
+    |    ^^^^^
+
+warning: function `selected_attributes` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:611:4
+    |
+611 | fn selected_attributes(host: &dyn ClientHost, o: &Open) -> Vec<Text> {
+    |    ^^^^^^^^^^^^^^^^^^^
+
+warning: function `button_tip` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:635:4
+    |
+635 | fn button_tip(host: &dyn ClientHost, o: &Open, at: [f32; 2]) -> Option<Vec<Text>> {
+    |    ^^^^^^^^^^
+
+warning: function `tr` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:773:4
+    |
+773 | fn tr(host: &dyn ClientHost, key: &str) -> String {
+    |    ^^
+
+warning: function `tr1` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:778:4
+    |
+778 | fn tr1(host: &dyn ClientHost, key: &str, arg: &str) -> String {
+    |    ^^^
+
+warning: function `format` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:783:4
+    |
+783 | fn format(host: &dyn ClientHost, a: &AttrLine, inverted: bool) -> String {
+    |    ^^^^^^
+
+warning: function `styled` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:797:4
+    |
+797 | fn styled(text: impl Into<String>, color: &str, italic: bool) -> Text {
+    |    ^^^^^^
+
+warning: function `click_sound` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:804:4
+    |
+804 | fn click_sound(host: &dyn ClientHost) {
+    |    ^^^^^^^^^^^
+
+warning: constant `FILTER_BG` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:814:7
+    |
+814 | const FILTER_BG: [f32; 4] = [0.0, 0.0, 214.0, 99.0];
+    |       ^^^^^^^^^
+
+warning: constant `ATTRIBUTE_BG` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:815:7
+    |
+815 | const ATTRIBUTE_BG: [f32; 4] = [0.0, 99.0, 241.0, 85.0];
+    |       ^^^^^^^^^^^^
+
+warning: constant `INVENTORY_SIZE` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:817:7
+    |
+817 | const INVENTORY_SIZE: [f32; 2] = [176.0, 108.0];
+    |       ^^^^^^^^^^^^^^
+
+warning: struct `Layout` is never constructed
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:821:8
+    |
+821 | struct Layout {
+    |        ^^^^^^
+
+warning: constant `LIST` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:827:7
+    |
+827 | const LIST: Layout = Layout {
+    |       ^^^^
+
+warning: constant `ATTRIBUTE` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:832:7
+    |
+832 | const ATTRIBUTE: Layout = Layout {
+    |       ^^^^^^^^^
+
+warning: function `layout` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:838:4
+    |
+838 | fn layout(attribute: bool) -> &'static Layout {
+    |    ^^^^^^
+
+warning: methods `window`, `inventory_panel`, `reset`, and `confirm` are never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:844:8
+    |
+842 | impl Layout {
+    | ----------- methods in this implementation
+843 |     /// `setWindowSize(max(bg, inventory) wide, bg + 4 + inventory high)`.
+844 |     fn window(&self) -> [f32; 2] {
+    |        ^^^^^^
+...
+860 |     fn inventory_panel(&self, c: [f32; 2]) -> [f32; 2] {
+    |        ^^^^^^^^^^^^^^^
+...
+868 |     fn reset(&self, c: [f32; 2]) -> [f32; 4] {
+    |        ^^^^^
+...
+876 |     fn confirm(&self, c: [f32; 2]) -> [f32; 4] {
+    |        ^^^^^^^
+
+warning: function `list_slot` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:887:4
+    |
+887 | fn list_slot(c: [f32; 2], i: usize) -> [f32; 2] {
+    |    ^^^^^^^^^
+
+warning: constant `REFERENCE_SLOT` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:895:7
+    |
+895 | const REFERENCE_SLOT: [f32; 2] = [16.0, 27.0];
+    |       ^^^^^^^^^^^^^^
+
+warning: constant `SELECTED_SLOT` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:896:7
+    |
+896 | const SELECTED_SLOT: [f32; 2] = [16.0, 62.0];
+    |       ^^^^^^^^^^^^^
+
+warning: enum `Button` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:902:6
+    |
+902 | enum Button {
+    |      ^^^^^^
+
+warning: function `icon` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:917:4
+    |
+917 | fn icon(b: Button) -> [f32; 2] {
+    |    ^^^^
+
+warning: function `buttons` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:934:4
+    |
+934 | fn buttons(o: &Open, c: [f32; 2]) -> Vec<(Button, [f32; 4])> {
+    |    ^^^^^^^
+
+warning: function `green` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:959:4
+    |
+959 | fn green(o: &Open, b: Button) -> bool {
+    |    ^^^^^
+
+warning: function `active` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:973:4
+    |
+973 | fn active(o: &Open, b: Button) -> bool {
+    |    ^^^^^^
+
+warning: function `tip` is never used
+   --> crates/horizon-create/src/glue/items/filter_screen.rs:981:4
+    |
+981 | fn tip(b: Button) -> Option<(&'static str, Option<&'static str>)> {
+    |    ^^^
+
+warning: function `cut` is never used
+    --> crates/horizon-create/src/glue/items/filter_screen.rs:1022:4
+     |
+1022 | fn cut(width: impl Fn(&str) -> f32, text: &str) -> Vec<String> {
+     |    ^^^
+
+warning: function `trim` is never used
+    --> crates/horizon-create/src/glue/items/filter_screen.rs:1038:4
+     |
+1038 | fn trim(draw: &dyn DrawContext, text: &str, width: f32) -> String {
+     |    ^^^^
+
+warning: function `draw` is never used
+    --> crates/horizon-create/src/glue/items/filter_screen.rs:1053:4
+     |
+1053 | fn draw(host: &dyn ClientHost, draw: &mut dyn DrawContext, o: &Open, c: [f32; 2], mouse: [f32; 2]) {
+     |    ^^^^
+
+warning: function `selector_tip` is never used
+    --> crates/horizon-create/src/glue/items/filter_screen.rs:1142:4
+     |
+1142 | fn selector_tip(
+     |    ^^^^^^^^^^^^
+
+warning: function `window` is never used
+    --> crates/horizon-create/src/glue/items/filter_screen.rs:1177:4
+     |
+1177 | fn window(n: usize, state: usize) -> (usize, usize) {
+     |    ^^^^^^
+
+warning: associated function `of` is never used
+   --> crates/horizon-create/src/glue/items/filters.rs:880:8
+    |
+879 | impl Held {
+    | --------- associated function in this implementation
+880 |     fn of(host: &dyn Host, stack: ItemStack) -> Held {
+    |        ^^
+
+warning: function `menu_key` is never used
+   --> crates/horizon-create/src/glue/items/filters.rs:936:4
+    |
+936 | fn menu_key(host: &dyn Host, kind: ghost_menu::Kind) -> Option<mod_api::MenuKey> {
+    |    ^^^^^^^^
+
+warning: function `selected_tags` is never used
+   --> crates/horizon-create/src/glue/items/filters.rs:950:4
+    |
+950 | fn selected_tags(host: &dyn Host) -> Option<ItemStack> {
+    |    ^^^^^^^^^^^^^
+
+warning: function `replace` is never used
+    --> crates/horizon-create/src/glue/items/filters.rs:1064:4
+     |
+1064 | fn replace(
+     |    ^^^^^^^
+
+warning: function `refresh` is never used
+    --> crates/horizon-create/src/glue/items/filters.rs:1086:4
+     |
+1086 | fn refresh(
+     |    ^^^^^^^
+
+warning: function `reference_changed` is never used
+    --> crates/horizon-create/src/glue/items/filters.rs:1191:4
+     |
+1191 | fn reference_changed(host: &mut dyn ServerHost, player: PlayerRef, session: &mut Session) {
+     |    ^^^^^^^^^^^^^^^^^
+
+warning: function `attr_line` is never used
+    --> crates/horizon-create/src/glue/items/filters.rs:1226:4
+     |
+1226 | fn attr_line(host: &dyn Host, kind: &str, value: Option<String>) -> filter_screen::AttrLine {
+     |    ^^^^^^^^^
+
+warning: function `attributes_of` is never used
+    --> crates/horizon-create/src/glue/items/filters.rs:1438:4
+     |
+1438 | fn attributes_of(host: &dyn Host, stack: &ItemStack) -> Vec<filter_screen::AttrLine> {
+     |    ^^^^^^^^^^^^^
+
+warning: function `wand_turn` is never used
+   --> crates/horizon-create/src/glue/items/symmetry_screen.rs:331:4
+    |
+331 | fn wand_turn() -> [f32; 12] {
+    |    ^^^^^^^^^
+
+warning: function `saved_keys` is never used
+    --> crates/horizon-create/src/glue/logistics/mod.rs:1089:4
+     |
+1089 | fn saved_keys(block: Block) -> &'static [&'static str] {
+     |    ^^^^^^^^^^
+
+warning: trait `OwnedInventory` is never used
+  --> crates/horizon-create/src/glue/owned.rs:10:11
+   |
+10 | pub trait OwnedInventory {
+   |           ^^^^^^^^^^^^^^
+
+warning: trait `OwnedEquipment` is never used
+  --> crates/horizon-create/src/glue/owned.rs:28:11
+   |
+28 | pub trait OwnedEquipment {
+   |           ^^^^^^^^^^^^^^
+
+warning: trait `OwnedStack` is never used
+  --> crates/horizon-create/src/glue/owned.rs:43:11
+   |
+43 | pub trait OwnedStack {
+   |           ^^^^^^^^^^
+
+warning: trait `OwnedPlace` is never used
+  --> crates/horizon-create/src/glue/owned.rs:53:11
+   |
+53 | pub trait OwnedPlace {
+   |           ^^^^^^^^^^
+
+warning: trait `LevelLists` is never used
+  --> crates/horizon-create/src/glue/owned.rs:63:11
+   |
+63 | pub trait LevelLists {
+   |           ^^^^^^^^^^
+
+warning: method `outline_top` is never used
+   --> crates/horizon-create/src/glue/processing/mod.rs:988:12
+    |
+916 | impl ServerLevel<'_> {
+    | -------------------- method in this implementation
+...
+988 |     pub fn outline_top(&self, p: [i32; 3]) -> f64 {
+    |            ^^^^^^^^^^^
+
+warning: function `saved_keys` is never used
+  --> crates/horizon-create/src/glue/processing/persist.rs:39:15
+   |
+39 | pub(super) fn saved_keys(block: Block) -> &'static [&'static str] {
+   |               ^^^^^^^^^^
+
+warning: function `live_fields` is never used
+  --> crates/horizon-create/src/glue/processing/persist.rs:80:8
+   |
+80 | pub fn live_fields(dim: usize, pos: [i32; 3], block: Block, fields: &mut Compound) {
+   |        ^^^^^^^^^^^
+
+warning: function `live_saw` is never used
+   --> crates/horizon-create/src/glue/processing/saw.rs:935:15
+    |
+935 | pub(super) fn live_saw(dim: usize, pos: [i32; 3], fields: &mut Compound) {
+    |               ^^^^^^^^
+
+warning: function `saved_keys` is never used
+  --> crates/horizon-create/src/glue/redstone/saved.rs:62:15
+   |
+62 | pub(super) fn saved_keys(block: Block) -> &'static [&'static str] {
+   |               ^^^^^^^^^^
+
+warning: function `live_fields` is never used
+  --> crates/horizon-create/src/glue/redstone/saved.rs:87:15
+   |
+87 | pub(super) fn live_fields(
+   |               ^^^^^^^^^^^
+
+warning: constant `TEX` is never used
+  --> crates/horizon-create/src/glue/schematics/screens.rs:11:7
+   |
+11 | const TEX: &str = "create:gui/schematics_2";
+   |       ^^^
+
+warning: constant `WIDGETS` is never used
+  --> crates/horizon-create/src/glue/schematics/screens.rs:12:7
+   |
+12 | const WIDGETS: &str = "create:gui/widgets";
+   |       ^^^^^^^
+
+warning: constant `ICONS` is never used
+  --> crates/horizon-create/src/glue/schematics/screens.rs:13:7
+   |
+13 | const ICONS: &str = "create:gui/icons";
+   |       ^^^^^
+
+warning: constant `INVENTORY` is never used
+  --> crates/horizon-create/src/glue/schematics/screens.rs:14:7
+   |
+14 | const INVENTORY: &str = "create:gui/player_inventory";
+   |       ^^^^^^^^^
+
+warning: struct `Button` is never constructed
+  --> crates/horizon-create/src/glue/schematics/screens.rs:83:8
+   |
+83 | struct Button {
+   |        ^^^^^^
+
+warning: constant `SETTINGS_BUTTON` is never used
+  --> crates/horizon-create/src/glue/schematics/screens.rs:99:7
+   |
+99 | const SETTINGS_BUTTON: i32 = -2;
+   |       ^^^^^^^^^^^^^^^
+
+warning: function `buttons` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:101:4
+    |
+101 | fn buttons() -> Vec<Button> {
+    |    ^^^^^^^
+
+warning: function `looks` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:156:4
+    |
+156 | fn looks(b: &Button, data: &[i32]) -> (bool, bool) {
+    |    ^^^^^
+
+warning: function `inside` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:169:4
+    |
+169 | fn inside(at: [f32; 2], r: [f32; 4]) -> bool {
+    |    ^^^^^^
+
+warning: function `draw_cannon` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:174:15
+    |
+174 | pub(super) fn draw_cannon(
+    |               ^^^^^^^^^^^
+
+warning: function `click_cannon` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:301:15
+    |
+301 | pub(super) fn click_cannon(host: &dyn ClientHost, data: &[i32], at: [f32; 2]) -> Option<i32> {
+    |               ^^^^^^^^^^^^
+
+warning: function `tooltip_cannon` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:325:15
+    |
+325 | pub(super) fn tooltip_cannon(data: &[i32], at: [f32; 2], lines: &mut Vec<(Text, u32)>) {
+    |               ^^^^^^^^^^^^^^
+
+warning: function `draw_table` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:455:15
+    |
+455 | pub(super) fn draw_table(
+    |               ^^^^^^^^^^
+
+warning: function `output_filled` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:537:4
+    |
+537 | fn output_filled(host: &dyn ClientHost) -> bool {
+    |    ^^^^^^^^^^^^^
+
+warning: function `click_table` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:546:15
+    |
+546 | pub(super) fn click_table(host: &dyn ClientHost, at: [f32; 2]) -> Option<i32> {
+    |               ^^^^^^^^^^^
+
+warning: function `tooltip_table` is never used
+   --> crates/horizon-create/src/glue/schematics/screens.rs:569:15
+    |
+569 | pub(super) fn tooltip_table(host: &dyn ClientHost, at: [f32; 2], lines: &mut Vec<(Text, u32)>) {
+    |               ^^^^^^^^^^^^^
+
+warning: constant `SAVED_KEYS` is never used
+    --> crates/horizon-create/src/glue/stock/mod.rs:2204:7
+     |
+2204 | const SAVED_KEYS: [&str; 5] = [SAVED[0].1, SAVED[1].1, SAVED[2].1, SAVED[3].1, CLOTHS[0].1];
+     |       ^^^^^^^^^^
+
+warning: methods `live_fields` and `saved_keys` are never used
+   --> crates/horizon-create/src/glue/subsystem.rs:107:8
+    |
+ 41 | pub trait Subsystem: Sync {
+    |           --------- methods in this trait
+...
+107 |     fn live_fields(
+    |        ^^^^^^^^^^^
+...
+118 |     fn saved_keys(&self, _block: create_engine::Block) -> &'static [&'static str] {
+    |        ^^^^^^^^^^
+
+warning: function `lock_path` is never used
+  --> crates/horizon-client-lib/../horizon-client/src/mod_content/root_lifetime.rs:40:4
+   |
+40 | fn lock_path(root: &Path) -> PathBuf {
+   |    ^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: variant `Held` is never constructed
+   --> crates/horizon-client-lib/../horizon-client/src/mod_content/root_lifetime.rs:137:5
+    |
+135 | enum Exclusive {
+    |      --------- variant in this enum
+136 |     /// Another game holds the root, or its lock file changed under this prune.
+137 |     Held,
+    |     ^^^^
+
+   Compiling horizon-client-gameplay v0.1.0 (/src/horizon/crates/horizon-client-gameplay)
+   Compiling horizon-gameplay v0.1.0 (/src/horizon/crates/horizon-gameplay)
+warning: unused imports: `CONFIG_LIST_MAX` and `ConfigEntryKind`
+ --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:9:22
+  |
+9 |     CONFIG_FILE_MAX, CONFIG_LIST_MAX, ConfigEntry, ConfigEntryKind, ConfigFileError, ConfigFiles,
+  |                      ^^^^^^^^^^^^^^^               ^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused import: `std::collections::BTreeMap`
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:12:5
+   |
+12 | use std::collections::BTreeMap;
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Write`
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:15:32
+   |
+15 | use std::io::{ErrorKind, Read, Write};
+   |                                ^^^^^
+
+warning: unused imports: `AtomicU64` and `Ordering`
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:17:25
+   |
+17 | use std::sync::atomic::{AtomicU64, Ordering};
+   |                         ^^^^^^^^^  ^^^^^^^^
+
+warning: unused import: `std::time::UNIX_EPOCH`
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:18:5
+   |
+18 | use std::time::UNIX_EPOCH;
+   |     ^^^^^^^^^^^^^^^^^^^^^
+
+warning: unused import: `Read`
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:15:26
+   |
+15 | use std::io::{ErrorKind, Read, Write};
+   |                          ^^^^
+
+warning: `horizon-client-render` (lib) generated 7 warnings (run `cargo fix --lib -p horizon-client-render` to apply 1 suggestion)
+warning: fields `path` and `bulk` are never read
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:30:5
+   |
+29 | struct FileRoot {
+   |        -------- fields in this struct
+30 |     path: PathBuf,
+   |     ^^^^
+31 |     bulk: bool,
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `cap` is never used
+  --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:35:8
+   |
+34 | impl FileRoot {
+   | ------------- method in this implementation
+35 |     fn cap(&self) -> u64 {
+   |        ^^^
+
+warning: function `is_write_temp` is never used
+   --> /src/horizon/crates/horizon-client/src/game/modding/native_config_files.rs:174:4
+    |
+174 | fn is_write_temp(name: &str) -> bool {
+    |    ^^^^^^^^^^^^^
+
+warning: method `pad_output` is never used
+   --> /src/horizon/crates/horizon-client/src/game/interface/pad/hardware.rs:858:8
+    |
+803 | impl Game<'_> {
+    | ------------- method in this implementation
+...
+858 |     fn pad_output(&self) -> Option<&horizon_dualsense::Link> {
+    |        ^^^^^^^^^^
+
+warning: `horizon-create` (lib) generated 198 warnings (run `cargo fix --lib -p horizon-create` to apply 16 suggestions)
+warning: `horizon-client-lib` (lib) generated 2 warnings
+warning: `horizon-client` (lib) generated 10 warnings (run `cargo fix --lib -p horizon-client` to apply 5 suggestions)
+    Finished `release` profile [optimized] target(s) in 16m 35s
+-rw-r--r-- 1 root root 90510535 Dec 21 23:09 /home/runner/work/horizon-nx/horizon-nx/horizon-nx/target/aarch64-nintendo-horizon/release/horizon-deko3d.nro
+b7319ab4d1096077f1ebdab0a0361dffcbadc148f8ba4db4356ad99788c760fc  out/switch/horizon/horizon.nro
+-rw-r--r-- 1 runner runner 1469669 Dec 21 23:09 symbols.txt.gz
