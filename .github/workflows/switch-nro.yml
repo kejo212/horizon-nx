@@ -190,6 +190,7 @@ jobs:
             { echo "# horizon-client ${GITHUB_SHA}: address size type name"
               "$nm_tool" --defined-only --numeric-sort --print-size --demangle "$elf" | grep -i ' t '
             } | gzip -9 > symbols.txt.gz && ls -l symbols.txt.gz | tee -a build.log
+            cp symbols.txt.gz out/symbols.txt.gz
           else
             echo "no symbols: llvm-nm (${nm_tool:-missing}) or $elf (missing)" | tee -a build.log
           fi
