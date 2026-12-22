@@ -12,4 +12,4 @@ here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 nacp=$(mktemp)
 trap 'rm -f "$nacp"' EXIT
 nacptool --create Horizon horizon-rust "${HX_NACP_VERSION:-dev}" "$nacp"
-elf2nro "$1" "$2" --nacp="$nacp" --icon="${HX_NRO_ICON:-$here/icon.jpg}"
+elf2nro "$1" "$2" --nacp="$nacp" --icon="${HX_NRO_ICON:-$here/icon.jpg}" --romfsdir="$here/romfs"
