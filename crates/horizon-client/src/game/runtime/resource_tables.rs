@@ -156,27 +156,34 @@ impl UiResources {
     /// The resolved resource generation, including the base layer and pack filters.
     /// Its splash pool is empty until `with_splashes`.
     pub fn load(root: &horizon_assets::resource_source::ResourceSource) -> Result<Self> {
+        log::info!("Horizon: UiResources::load: entry");
         // The title screen waits for both: the panorama's six faces decode
         // beside the atlas.
-        std::thread::scope(|scope| {
+        let result = std::thread::scope(|scope| {
+            log::info!("Horizon: UiResources::load: spawning panorama load");
             let panorama = named_scope(scope, "panorama", || {
                 startup::time("ui.panorama", || {
                     horizon_client::gfx::panorama::Faces::load(root, root)
                 })
             });
             let mod_image = mod_image_slot();
+            log::info!("Horizon: UiResources::load: building atlas (mod_image={})", mod_image);
             let atlas = startup::time("ui.atlas", || {
                 HudAtlas::build_over_with_image(root, root, mod_image)
             });
+            log::info!("Horizon: UiResources::load: joining panorama");
             let panorama = panorama
                 .join()
                 .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+            log::info!("Horizon: UiResources::load: panorama joined, returning result");
             Ok(Self {
                 atlas: atlas?,
                 panorama: Arc::new(panorama),
                 splashes: Arc::from(""),
             })
-        })
+        });
+        log::info!("Horizon: UiResources::load: exit");
+        result
     }
     /// The title's splash pool from `stack` (`horizon_client::splashes::pool`).
     pub fn with_splashes(

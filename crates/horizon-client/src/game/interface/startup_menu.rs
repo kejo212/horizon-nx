@@ -898,18 +898,24 @@ pub(super) fn spawn_loader(
     mod_sources.capture_code_switches(&settings.mods.disabled);
     let world = launch_world(options).map(str::to_owned);
     let progress = progress.clone();
+    log::info!("Horizon: spawn_loader: starting resource-loader thread");
     let handle = horizon_guest_stack::builder()
         .name("resource-loader".into())
         .spawn(move || {
+            log::info!("Horizon: resource-loader: thread body entered");
             let mut pack_error = None;
+            log::info!("Horizon: resource-loader: calling packs::startup_root");
             let root =
                 packs::startup_root(&vanilla_root, &settings.resource_packs, &[], &mod_sources)
                     .or_else(|error| {
+                        log::warn!("Horizon: resource-loader: startup_root failed: {error}, falling back to content_root");
                         pack_error = Some(error.to_string());
                         mods::content_root(&vanilla_root, &mod_sources)
                     });
+            log::info!("Horizon: resource-loader: root resolved, calling load_resources");
             let result = root
                 .and_then(|root| {
+                    log::info!("Horizon: resource-loader: load_resources starting");
                     load_resources(
                         root,
                         super::pack_finders::data_packs(&mod_sources),
@@ -930,8 +936,11 @@ pub(super) fn spawn_loader(
                     loaded
                 })
                 .map_err(|error| error.to_string());
+            log::info!("Horizon: resource-loader: sending Done message");
             let _ = sender.send(LoaderMsg::Done(result));
+            log::info!("Horizon: resource-loader: thread body exiting");
         })?;
+    log::info!("Horizon: spawn_loader: resource-loader thread spawned successfully");
     Ok((receiver, handle))
 }
 
@@ -939,22 +948,38 @@ impl Loading {
     pub(super) fn poll_menu_resources(&mut self) -> Result<()> {
         // Once `Done` arrived the generation is over: the caller may have taken
         // its result, and the finished loader's channel is closed.
+        log::info!("Horizon: poll_menu_resources: loaded={}, delivered={}", self.loaded.is_some(), self.delivered);
         if self.loaded.is_none() && !self.delivered {
             loop {
                 match self.receiver.try_recv() {
-                    Ok(LoaderMsg::Ui(gui, root)) => self.set_ui(gui, root),
+                    Ok(LoaderMsg::Ui(gui, root)) => {
+                        log::info!("Horizon: poll_menu_resources: received Ui message");
+                        self.set_ui(gui, root)
+                    }
                     Ok(LoaderMsg::Done(result)) => {
+                        log::info!("Horizon: poll_menu_resources: received Done message, result={:?}", result.is_ok());
                         self.loaded = Some(result);
                         self.delivered = true;
                         break;
                     }
                     Err(TryRecvError::Empty) => break,
                     Err(TryRecvError::Disconnected) => {
+                        log::warn!("Horizon: poll_menu_resources: channel disconnected (loader panicked or exited early)");
                         // The loader sends `Done` before it returns: it panicked.
                         let reason = match self.handle.take().map(JoinHandle::join) {
-                            Some(Err(payload)) => panic_text(payload.as_ref()).to_owned(),
-                            Some(Ok(())) => "it returned without a result".into(),
-                            None => "no loader thread was running".into(),
+                            Some(Err(payload)) => {
+                                let panic_str = panic_text(payload.as_ref()).to_owned();
+                                log::error!("Horizon: poll_menu_resources: loader panicked: {}", panic_str);
+                                panic_str
+                            }
+                            Some(Ok(())) => {
+                                log::warn!("Horizon: poll_menu_resources: loader returned Ok(()) without sending Done");
+                                "it returned without a result".into()
+                            }
+                            None => {
+                                log::warn!("Horizon: poll_menu_resources: no loader thread was running");
+                                "no loader thread was running".into()
+                            }
                         };
                         return Err(
                             format!("resource loader stopped before finishing: {reason}").into(),

@@ -575,8 +575,10 @@ pub(super) fn load_resources(
     progress.check()?;
     let load_role: mods::LoadRole = role.into();
     let role = load_role.execution;
-    let mut root = resolved.prepared().to_path_buf();
     let headless = !role.is_client();
+    log::info!("Horizon: load_resources: entry, headless={}", headless);
+    let mut root = resolved.prepared().to_path_buf();
+    log::info!("Horizon: load_resources: collecting runtime sprites and texture atlases");
     let (runtime_sprites, texture_atlases) = if headless {
         (Vec::new(), Vec::new())
     } else {
@@ -585,7 +587,9 @@ pub(super) fn load_resources(
             client_reload::collect_texture_atlases(),
         )
     };
+    log::info!("Horizon: load_resources: staging runtime sprites ({} sprites)", runtime_sprites.len());
     resolved = client_reload::stage_runtime_sprites(resolved, &runtime_sprites);
+    log::info!("Horizon: load_resources: staging texture atlases ({} atlases)", texture_atlases.len());
     resolved = client_reload::stage_texture_atlases(resolved, &texture_atlases);
     // Battery Mode is a client's: a dedicated server keeps its pools whole. Fixed
     // here, before any pool size is read or a pool starts; a later change waits
@@ -634,6 +638,7 @@ pub(super) fn load_resources(
     // On Switch, finish and publish the menu before core-table work contends for the
     // same CPU and SD card. Core can still parallelize its own steps afterward.
     let core_alongside = parallel && !cfg!(target_os = "horizon");
+    log::info!("Horizon: load_resources: parallel={}, core_alongside={}, menu={}", parallel, core_alongside, menu);
     let mut offer = |ui: UiResources, root: &std::path::Path| {
         if menu {
             log::info!(
@@ -648,13 +653,16 @@ pub(super) fn load_resources(
     };
     let mut can_rollback = true;
     let (core, loaded_gui, resolved) = loop {
+        log::info!("Horizon: load_resources: loading loop iteration, can_rollback={}", can_rollback);
         progress.check()?;
         let (ui, core) = std::thread::scope(|scope| {
+            log::info!("Horizon: load_resources: spawning core load task");
             let core = Step::spawn(scope, core_alongside, "core", || {
                 // A failed pack starts core again from the game's own
                 // resources, which the world's preload must read: with packs
                 // it waits for the core that loaded.
                 let early = launch_world.filter(|_| root == vanilla_root);
+                log::info!("Horizon: load_resources: load_core starting");
                 startup::time("core", || {
                     load_core(
                         &resolved,
@@ -666,9 +674,12 @@ pub(super) fn load_resources(
                     )
                 })
             });
+            log::info!("Horizon: load_resources: calling load_ui");
             let ui = load_ui(resolved.source()).map(|ui| offer(ui, &root));
+            log::info!("Horizon: load_resources: load_ui completed, joining core");
             (ui, core.join())
         });
+        log::info!("Horizon: load_resources: both UI and core completed");
         let failure = match (ui, core) {
             (Ok(gui), Ok(Ok(core))) => break (core, gui, resolved),
             (Err(e), _) if can_rollback => e.to_string(),
